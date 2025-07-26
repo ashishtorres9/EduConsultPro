@@ -29,9 +29,21 @@ export const users = pgTable("users", {
   phone: text("phone"),
   citizenship: text("citizenship"),
   passportNumber: text("passport_number"),
+  dateOfBirth: date("date_of_birth"),
   profilePhoto: text("profile_photo"),
-  status: studentStatusEnum("status").default("inquiry"), // For student users
-  branchOffice: text("branch_office"), // For consultants
+  previousEducation: text("previous_education"),
+  careerPreferences: text("career_preferences").array(),
+  budget: integer("budget"),
+  preferredCountries: text("preferred_countries").array(),
+  currentStatus: studentStatusEnum("current_status").default("inquiry"),
+  nextFollowUpDate: date("next_follow_up_date"),
+  lastContactDate: date("last_contact_date"),
+  sourceOfInquiry: text("source_of_inquiry"),
+  expectedDeparture: date("expected_departure"),
+  assignedConsultantId: uuid("assigned_consultant_id").references(() => users.id),
+  emergencyContact: text("emergency_contact"),
+  parentName: text("parent_name"),
+  branchOffice: text("branch_office"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
