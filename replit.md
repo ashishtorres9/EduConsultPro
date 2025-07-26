@@ -8,6 +8,26 @@ This is a comprehensive education consultancy management application specificall
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### Database Schema Synchronization (January 26, 2025)
+- Fixed critical database synchronization issues
+- Added missing `branch_office` column to users table
+- Created all missing education-specific tables:
+  - students (extended student information)
+  - universities (partner universities database)
+  - courses (university courses with fees and requirements)
+  - applications (university applications tracking)
+  - documents (document management system)
+  - counseling_sessions (counseling history tracking)
+  - visa_applications (visa process management)
+  - payments (fee collection and tracking)
+  - follow_ups (automated follow-up system)
+  - communications (communication logs)
+- Created all required PostgreSQL enums for data integrity
+- Fixed TypeScript compilation errors in schema and storage layers
+- Database now fully operational with 21 tables
+
 ## System Architecture
 
 ### Frontend Architecture
