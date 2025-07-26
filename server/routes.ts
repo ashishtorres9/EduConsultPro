@@ -573,6 +573,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Leads Management endpoints
+  app.get("/api/leads", requireAuth, async (req, res) => {
+    try {
+      const leads = await storage.getLeads();
+      res.json(leads);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch leads" });
+    }
+  });
+
+  app.get("/api/leads/stats", requireAuth, async (req, res) => {
+    try {
+      const stats = await storage.getLeadStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch lead statistics" });
+    }
+  });
+
+  app.get("/api/leads/:id", requireAuth, async (req, res) => {
+    try {
+      const lead = await storage.getLead(req.params.id);
+      if (!lead) {
+        return res.status(404).json({ message: "Lead not found" });
+      }
+      res.json(lead);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch lead" });
+    }
+  });
+
+  app.post("/api/leads", requireAuth, async (req, res) => {
+    try {
+      const lead = await storage.createLead(req.body);
+      res.json(lead);
+    } catch (error) {
+      console.error("Error creating lead:", error);
+      res.status(500).json({ message: "Failed to create lead" });
+    }
+  });
+
+  app.patch("/api/leads/:id", requireAuth, async (req, res) => {
+    try {
+      const lead = await storage.updateLead(req.params.id, req.body);
+      res.json(lead);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update lead" });
+    }
+  });
+
+  app.patch("/api/leads/:id/status", requireAuth, async (req, res) => {
+    try {
+      const { status } = req.body;
+      const lead = await storage.updateLeadStatus(req.params.id, status);
+      res.json(lead);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update lead status" });
+    }
+  });
+
+  app.post("/api/leads/:id/convert", requireAuth, async (req, res) => {
+    try {
+      const result = await storage.convertLeadToStudent(req.params.id);
+      res.json(result);
+    } catch (error) {
+      console.error("Error converting lead:", error);
+      res.status(500).json({ message: "Failed to convert lead to student" });
+    }
+  });
+
+  app.get("/api/leads/:id/activities", requireAuth, async (req, res) => {
+    try {
+      const activities = await storage.getLeadActivities(req.params.id);
+      res.json(activities);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch lead activities" });
+    }
+  });
+
+  app.post("/api/leads/:id/activities", requireAuth, async (req, res) => {
+    try {
+      const activityData = {
+        ...req.body,
+        leadId: req.params.id,
+        userId: req.user.id
+      };
+      const activity = await storage.createLeadActivity(activityData);
+      res.json(activity);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create lead activity" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

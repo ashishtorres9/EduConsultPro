@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { 
   GraduationCap, Home, Users, BookOpen, Clock, 
   BarChart, FileText, Library, Settings, LogOut, 
-  ChevronDown, Bell, Search, Bot, MessageCircle
+  ChevronDown, Bell, Search, Bot, MessageCircle, Target
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -76,6 +76,13 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       icon: MessageCircle,
       badge: "New",
       color: "text-blue-600"
+    },
+    { 
+      name: "Leads Management", 
+      href: "/leads", 
+      icon: Target,
+      badge: "New",
+      color: "text-green-600"
     },
     { 
       name: "Analytics", 

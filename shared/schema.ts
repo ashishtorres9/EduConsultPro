@@ -16,6 +16,9 @@ export const documentTypeEnum = pgEnum("document_type", ["passport", "ielts", "t
 export const courseLevelEnum = pgEnum("course_level", ["bachelor", "master", "phd", "diploma", "certificate"]);
 export const paymentStatusEnum = pgEnum("payment_status", ["pending", "paid", "overdue", "cancelled"]);
 export const paymentTypeEnum = pgEnum("payment_type", ["consultation", "application", "visa", "commission", "tuition"]);
+export const leadStatusEnum = pgEnum("lead_status", ["new", "contacted", "qualified", "proposal_sent", "negotiating", "won", "lost", "nurturing"]);
+export const leadSourceEnum = pgEnum("lead_source", ["website", "facebook", "instagram", "google_ads", "education_fair", "referral", "walk_in", "phone_call", "email", "whatsapp"]);
+export const leadPriorityEnum = pgEnum("lead_priority", ["low", "medium", "high", "urgent"]);
 
 // Users table - Enhanced for Nepal education consultancy
 export const users: any = pgTable("users", {
@@ -567,6 +570,84 @@ export const communications = pgTable("communications", {
   sentAt: timestamp("sent_at").defaultNow().notNull(),
 });
 
+// Leads Management - Nepal Education Consultancy leads tracking
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  whatsappNumber: text("whatsapp_number"),
+  dateOfBirth: date("date_of_birth"),
+  address: text("address"),
+  district: text("district"), // Nepal districts
+  province: text("province"), // Nepal provinces
+  citizenship: text("citizenship"),
+  
+  // Educational background
+  currentEducation: text("current_education"), // +2, Bachelor's, Master's
+  educationLevel: text("education_level"),
+  currentInstitution: text("current_institution"),
+  graduationYear: text("graduation_year"),
+  gradePercentage: text("grade_percentage"),
+  
+  // Interest & preferences
+  preferredCountries: text("preferred_countries").array(),
+  preferredCourses: text("preferred_courses").array(),
+  preferredIntake: text("preferred_intake"),
+  budgetRange: text("budget_range"),
+  careerGoals: text("career_goals"),
+  
+  // Lead management
+  status: leadStatusEnum("status").default("new"),
+  source: leadSourceEnum("source").notNull(),
+  priority: leadPriorityEnum("priority").default("medium"),
+  assignedTo: uuid("assigned_to").references(() => users.id),
+  
+  // Engagement tracking
+  firstContactDate: timestamp("first_contact_date").defaultNow(),
+  lastContactDate: timestamp("last_contact_date"),
+  nextFollowUpDate: timestamp("next_follow_up_date"),
+  contactAttempts: integer("contact_attempts").default(0),
+  
+  // Qualification
+  isQualified: boolean("is_qualified").default(false),
+  qualificationNotes: text("qualification_notes"),
+  estimatedValue: integer("estimated_value"), // Potential revenue in NPR
+  expectedCloseDate: date("expected_close_date"),
+  
+  // Conversion tracking
+  convertedToStudent: boolean("converted_to_student").default(false),
+  convertedStudentId: uuid("converted_student_id").references(() => students.id),
+  conversionDate: timestamp("conversion_date"),
+  
+  // Notes and additional info
+  notes: text("notes"),
+  tags: text("tags").array(),
+  referredBy: text("referred_by"),
+  
+  // System fields
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Lead activities tracking
+export const leadActivities = pgTable("lead_activities", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  leadId: uuid("lead_id").references(() => leads.id).notNull(),
+  activityType: text("activity_type").notNull(), // call, email, meeting, whatsapp, sms
+  subject: text("subject"),
+  description: text("description"),
+  contactMethod: text("contact_method"),
+  outcome: text("outcome"),
+  nextAction: text("next_action"),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  scheduledDate: timestamp("scheduled_date"),
+  completedDate: timestamp("completed_date"),
+  duration: integer("duration"), // in minutes
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Relations for education tables
 export const studentsRelations = relations(students, ({ one, many }) => ({
   user: one(users, { fields: [students.userId], references: [users.id] }),
@@ -627,6 +708,17 @@ export const communicationsRelations = relations(communications, ({ one }) => ({
   consultant: one(users, { fields: [communications.consultantId], references: [users.id] }),
 }));
 
+export const leadsRelations = relations(leads, ({ one, many }) => ({
+  assignedTo: one(users, { fields: [leads.assignedTo], references: [users.id] }),
+  convertedStudent: one(students, { fields: [leads.convertedStudentId], references: [students.id] }),
+  activities: many(leadActivities),
+}));
+
+export const leadActivitiesRelations = relations(leadActivities, ({ one }) => ({
+  lead: one(leads, { fields: [leadActivities.leadId], references: [leads.id] }),
+  user: one(users, { fields: [leadActivities.userId], references: [users.id] }),
+}));
+
 // Insert schemas for education tables
 export const insertStudentSchema = createInsertSchema(students).omit({
   id: true,
@@ -681,6 +773,17 @@ export const insertCommunicationSchema = createInsertSchema(communications).omit
   sentAt: true,
 });
 
+export const insertLeadSchema = createInsertSchema(leads).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLeadActivitySchema = createInsertSchema(leadActivities).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Education types
 export type Student = typeof students.$inferSelect;
 export type InsertStudent = z.infer<typeof insertStudentSchema>;
@@ -702,3 +805,7 @@ export type FollowUp = typeof followUps.$inferSelect;
 export type InsertFollowUp = z.infer<typeof insertFollowUpSchema>;
 export type Communication = typeof communications.$inferSelect;
 export type InsertCommunication = z.infer<typeof insertCommunicationSchema>;
+export type Lead = typeof leads.$inferSelect;
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type LeadActivity = typeof leadActivities.$inferSelect;
+export type InsertLeadActivity = z.infer<typeof insertLeadActivitySchema>;

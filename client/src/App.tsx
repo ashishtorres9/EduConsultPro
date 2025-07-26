@@ -20,6 +20,7 @@ import KnowledgeBase from "@/pages/knowledge-base";
 import TimeTracking from "@/pages/time-tracking";
 import { AIAutomationPage } from "@/pages/ai-automation";
 import { CommunicationPage } from "@/pages/communication";
+import LeadsPage from "@/pages/leads";
 
 function Router() {
   return (
@@ -36,6 +37,7 @@ function Router() {
       <ProtectedRoute path="/knowledge-base" component={KnowledgeBase} />
       <ProtectedRoute path="/ai-automation" component={AIAutomationPage} />
       <ProtectedRoute path="/communication" component={CommunicationPage} />
+      <ProtectedRoute path="/leads" component={LeadsPage} />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>

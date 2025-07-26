@@ -1,12 +1,13 @@
 import { 
   users, clients, projects, tasks, timeEntries, reports, 
   knowledgeArticles, notifications, comments, projectTeamMembers,
-  students, universities,
+  students, universities, leads, leadActivities,
   type User, type InsertUser, type Client, type InsertClient,
   type Project, type InsertProject, type Task, type InsertTask,
   type TimeEntry, type InsertTimeEntry, type Report, type InsertReport,
   type KnowledgeArticle, type InsertKnowledgeArticle,
-  type Notification, type InsertNotification, type Comment, type InsertComment
+  type Notification, type InsertNotification, type Comment, type InsertComment,
+  type Lead, type InsertLead, type LeadActivity, type InsertLeadActivity
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or } from "drizzle-orm";
@@ -75,6 +76,17 @@ export interface IStorage {
   // Comment methods
   getComments(entityType: string, entityId: string): Promise<Comment[]>;
   createComment(comment: InsertComment): Promise<Comment>;
+
+  // Leads management methods
+  getLeads(): Promise<Lead[]>;
+  getLead(id: string): Promise<Lead | undefined>;
+  createLead(lead: InsertLead): Promise<Lead>;
+  updateLead(id: string, lead: Partial<InsertLead>): Promise<Lead>;
+  updateLeadStatus(id: string, status: string): Promise<Lead>;
+  convertLeadToStudent(leadId: string): Promise<{ lead: Lead; student: any }>;
+  getLeadActivities(leadId: string): Promise<LeadActivity[]>;
+  createLeadActivity(activity: InsertLeadActivity): Promise<LeadActivity>;
+  getLeadStats(): Promise<any>;
 
   // Session store
   sessionStore: session.Store;
@@ -393,6 +405,178 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error("Error creating university:", error);
       throw error;
+    }
+  }
+
+  // Leads management methods
+  async getLeads(): Promise<Lead[]> {
+    try {
+      return await db.select().from(leads).orderBy(desc(leads.createdAt));
+    } catch (error) {
+      console.error("Error fetching leads:", error);
+      return [];
+    }
+  }
+
+  async getLead(id: string): Promise<Lead | undefined> {
+    try {
+      const [lead] = await db.select().from(leads).where(eq(leads.id, id));
+      return lead || undefined;
+    } catch (error) {
+      console.error("Error fetching lead:", error);
+      return undefined;
+    }
+  }
+
+  async createLead(insertLead: InsertLead): Promise<Lead> {
+    try {
+      const [lead] = await db.insert(leads).values(insertLead).returning();
+      return lead;
+    } catch (error) {
+      console.error("Error creating lead:", error);
+      throw error;
+    }
+  }
+
+  async updateLead(id: string, updateLead: Partial<InsertLead>): Promise<Lead> {
+    try {
+      const [lead] = await db.update(leads).set({
+        ...updateLead,
+        updatedAt: new Date()
+      }).where(eq(leads.id, id)).returning();
+      return lead;
+    } catch (error) {
+      console.error("Error updating lead:", error);
+      throw error;
+    }
+  }
+
+  async updateLeadStatus(id: string, status: string): Promise<Lead> {
+    try {
+      const [lead] = await db.update(leads).set({
+        status: status as any,
+        lastContactDate: new Date(),
+        updatedAt: new Date()
+      }).where(eq(leads.id, id)).returning();
+      return lead;
+    } catch (error) {
+      console.error("Error updating lead status:", error);
+      throw error;
+    }
+  }
+
+  async convertLeadToStudent(leadId: string): Promise<{ lead: Lead; student: any }> {
+    try {
+      // Get lead data
+      const lead = await this.getLead(leadId);
+      if (!lead) throw new Error("Lead not found");
+
+      // Create student from lead data
+      const studentData = {
+        firstName: lead.firstName,
+        lastName: lead.lastName,
+        email: lead.email,
+        phone: lead.phone,
+        whatsappNumber: lead.whatsappNumber,
+        dateOfBirth: lead.dateOfBirth,
+        address: lead.address,
+        district: lead.district,
+        province: lead.province,
+        citizenship: lead.citizenship,
+        currentEducation: lead.currentEducation,
+        gradePercentage: lead.gradePercentage,
+        preferredCountries: lead.preferredCountries,
+        careerPreferences: lead.careerGoals,
+        budget: lead.budgetRange,
+        currentStatus: "inquiry" as any,
+        sourceOfInquiry: lead.source,
+        assignedConsultantId: lead.assignedTo,
+        parentName: "", // Default values for required fields
+        emergencyPhone: lead.phone,
+      };
+
+      const student = await this.createStudent(studentData);
+
+      // Update lead as converted
+      const updatedLead = await this.updateLead(leadId, {
+        convertedToStudent: true,
+        convertedStudentId: student.id,
+        conversionDate: new Date(),
+        status: "won"
+      });
+
+      return { lead: updatedLead, student };
+    } catch (error) {
+      console.error("Error converting lead to student:", error);
+      throw error;
+    }
+  }
+
+  async getLeadActivities(leadId: string): Promise<LeadActivity[]> {
+    try {
+      return await db.select().from(leadActivities)
+        .where(eq(leadActivities.leadId, leadId))
+        .orderBy(desc(leadActivities.createdAt));
+    } catch (error) {
+      console.error("Error fetching lead activities:", error);
+      return [];
+    }
+  }
+
+  async createLeadActivity(insertActivity: InsertLeadActivity): Promise<LeadActivity> {
+    try {
+      const [activity] = await db.insert(leadActivities).values(insertActivity).returning();
+      return activity;
+    } catch (error) {
+      console.error("Error creating lead activity:", error);
+      throw error;
+    }
+  }
+
+  async getLeadStats(): Promise<any> {
+    try {
+      // Get total leads
+      const totalLeads = await db.select().from(leads);
+      
+      // Get qualified leads
+      const qualifiedLeads = totalLeads.filter(lead => lead.isQualified || lead.status === 'qualified');
+      
+      // Get conversions
+      const conversions = totalLeads.filter(lead => lead.convertedToStudent);
+      
+      // Get new leads this month
+      const thisMonth = new Date();
+      thisMonth.setDate(1);
+      const newLeadsThisMonth = totalLeads.filter(lead => 
+        new Date(lead.createdAt) >= thisMonth
+      );
+
+      // Get follow-ups due
+      const today = new Date();
+      const followUpsDue = totalLeads.filter(lead => 
+        lead.nextFollowUpDate && new Date(lead.nextFollowUpDate) <= today && !lead.convertedToStudent
+      );
+
+      return {
+        totalLeads: totalLeads.length,
+        qualifiedLeads: qualifiedLeads.length,
+        conversions: conversions.length,
+        newLeadsThisMonth: newLeadsThisMonth.length,
+        followUpsDue: followUpsDue.length,
+        qualificationRate: totalLeads.length > 0 ? Math.round((qualifiedLeads.length / totalLeads.length) * 100) : 0,
+        conversionRate: totalLeads.length > 0 ? Math.round((conversions.length / totalLeads.length) * 100) : 0,
+      };
+    } catch (error) {
+      console.error("Error fetching lead stats:", error);
+      return {
+        totalLeads: 0,
+        qualifiedLeads: 0,
+        conversions: 0,
+        newLeadsThisMonth: 0,
+        followUpsDue: 0,
+        qualificationRate: 0,
+        conversionRate: 0,
+      };
     }
   }
 }
