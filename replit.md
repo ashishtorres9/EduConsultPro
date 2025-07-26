@@ -1,8 +1,8 @@
-# Consultancy Management Application
+# Nepal Education Consultancy Management System (CMST)
 
 ## Overview
 
-This is a full-stack consultancy management application built with React, TypeScript, Express.js, and PostgreSQL. The application helps consulting firms manage clients, projects, time tracking, data analysis, reporting, and knowledge management. It features a modern, responsive design using shadcn/ui components and provides role-based access control for admins, consultants, and clients.
+This is a comprehensive education consultancy management application specifically designed for Nepal's education consulting market. Built with React, TypeScript, Express.js, and PostgreSQL, the application helps education consultancies manage student lifecycles, university partnerships, visa applications, document management, and comprehensive reporting. The system supports students seeking education abroad in countries like Japan, Korea, Canada, Australia, USA, UK, Germany, and New Zealand.
 
 ## User Preferences
 
@@ -44,38 +44,49 @@ Preferred communication style: Simple, everyday language.
 - Protected routes on both frontend and backend
 - User registration and login with form validation
 
-### Client Management
-- CRUD operations for client records
-- Client information includes name, company, contact details
-- Integration with project assignment system
+### Student Lifecycle Management
+- Complete student registration with photo, citizenship, passport details
+- Counseling history tracking with notes and career preferences
+- Status tracking: Inquiry → Counseling → Document Prep → University App → Visa → Departure
+- Automated follow-up reminders via SMS/email
+- Student portal for status updates and document uploads
 
-### Project Management
-- Project lifecycle management with status tracking
-- Client-project relationships
-- Team member assignment to projects
-- Project metrics and progress tracking
+### University & Course Database
+- Comprehensive database of partner universities in target countries
+- Course-wise details including fees, duration, intake dates, requirements
+- Commission tracking per university/agent
+- AI-powered "Best Fit" recommendation engine based on student criteria
 
-### Time Tracking
-- Time entry logging with project/task association
-- Real-time timer functionality
-- Billable hours tracking
-- Weekly/monthly timesheet views
+### Document Management System
+- Upload and categorize documents (Passport, IELTS, Transcripts, SOP, Financial Proof)
+- Document expiry alerts and verification system
+- Encrypted digital locker for secure storage
+- One-click export for embassy/university submissions
 
-### Data Analytics
-- File upload support for CSV/Excel data
-- Data visualization components ready for charts
-- Analytics dashboard with KPIs
+### Visa & Application Tracking
+- Real-time status updates for applications and visa processes
+- Required documents checklist auto-generated per country
+- Embassy communication logs and interview scheduling
+- Interview preparation and reminder system
 
-### Reporting Engine
-- Report creation and management
-- PDF generation capabilities (planned)
-- Project-specific reporting
+### Communication Hub
+- Internal team collaboration tools
+- Student portal integration
+- Bulk SMS/Email capabilities via Nepali gateways
+- WhatsApp integration for automated reminders
 
-### Knowledge Base
-- Article creation and management
-- Tagging system for content organization
-- Search functionality
-- Content versioning
+### Financial & Commission Management
+- Fee collection tracking in NPR and USD
+- Installment plan management
+- University commission auto-calculation
+- Agent payout scheduling and receipt generation
+
+### Analytics & Reporting
+- Monthly student enrollment trends
+- Top destination countries analysis
+- Revenue and commission reports
+- Agent performance tracking
+- Visa success rate by country
 
 ## Data Flow
 

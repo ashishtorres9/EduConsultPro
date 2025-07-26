@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, boolean, uuid, decimal, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, boolean, uuid, decimal, pgEnum, date, real } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -9,8 +9,15 @@ export const userRoleEnum = pgEnum("user_role", ["admin", "consultant", "client"
 export const projectStatusEnum = pgEnum("project_status", ["not_started", "in_progress", "review", "completed", "on_hold"]);
 export const taskStatusEnum = pgEnum("task_status", ["not_started", "in_progress", "completed"]);
 export const taskPriorityEnum = pgEnum("task_priority", ["low", "medium", "high"]);
+export const studentStatusEnum = pgEnum("student_status", ["inquiry", "counseling", "document_prep", "university_app", "visa", "departure", "completed"]);
+export const applicationStatusEnum = pgEnum("application_status", ["draft", "submitted", "under_review", "approved", "rejected", "waitlisted"]);
+export const visaStatusEnum = pgEnum("visa_status", ["preparing", "submitted", "under_review", "approved", "rejected", "interview_scheduled"]);
+export const documentTypeEnum = pgEnum("document_type", ["passport", "ielts", "toefl", "transcript", "sop", "financial_proof", "citizenship", "photo", "cv", "recommendation"]);
+export const courseLevelEnum = pgEnum("course_level", ["bachelor", "master", "phd", "diploma", "certificate"]);
+export const paymentStatusEnum = pgEnum("payment_status", ["pending", "paid", "overdue", "cancelled"]);
+export const paymentTypeEnum = pgEnum("payment_type", ["consultation", "application", "visa", "commission", "tuition"]);
 
-// Users table
+// Users table - Enhanced for Nepal education consultancy
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
@@ -19,6 +26,12 @@ export const users = pgTable("users", {
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
   role: userRoleEnum("role").notNull().default("consultant"),
+  phone: text("phone"),
+  citizenship: text("citizenship"),
+  passportNumber: text("passport_number"),
+  profilePhoto: text("profile_photo"),
+  status: studentStatusEnum("status").default("inquiry"), // For student users
+  branchOffice: text("branch_office"), // For consultants
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -281,3 +294,311 @@ export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
+
+// Education-specific tables for Nepal consultancy features
+
+// Students table - Extended student information
+export const students = pgTable("students", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: uuid("user_id").references(() => users.id).notNull(),
+  dateOfBirth: date("date_of_birth"),
+  citizenship: text("citizenship"),
+  passportNumber: text("passport_number"),
+  passportExpiry: date("passport_expiry"),
+  ieltsScore: real("ielts_score"),
+  toeflScore: real("toefl_score"),
+  gradePercentage: real("grade_percentage"),
+  previousEducation: text("previous_education"),
+  careerPreferences: text("career_preferences").array(),
+  budget: integer("budget"),
+  preferredCountries: text("preferred_countries").array(),
+  currentStatus: studentStatusEnum("current_status").default("inquiry"),
+  assignedConsultantId: uuid("assigned_consultant_id").references(() => users.id),
+  emergencyContact: text("emergency_contact"),
+  parentName: text("parent_name"),
+  parentPhone: text("parent_phone"),
+  address: text("address"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Universities table
+export const universities = pgTable("universities", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  country: text("country").notNull(),
+  city: text("city"),
+  ranking: integer("ranking"),
+  website: text("website"),
+  commissionRate: real("commission_rate"),
+  contactEmail: text("contact_email"),
+  requirements: text("requirements").array(),
+  description: text("description"),
+  logoUrl: text("logo_url"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Courses table
+export const courses = pgTable("courses", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  universityId: uuid("university_id").references(() => universities.id).notNull(),
+  name: text("name").notNull(),
+  level: courseLevelEnum("level").notNull(),
+  duration: text("duration"),
+  tuitionFee: integer("tuition_fee"),
+  currency: text("currency").default("USD"),
+  intakeDates: text("intake_dates").array(),
+  requirements: text("requirements").array(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// University applications
+export const applications = pgTable("applications", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  universityId: uuid("university_id").references(() => universities.id).notNull(),
+  courseId: uuid("course_id").references(() => courses.id).notNull(),
+  status: applicationStatusEnum("status").default("draft"),
+  applicationDate: date("application_date"),
+  decisionDate: date("decision_date"),
+  intake: text("intake"),
+  notes: text("notes"),
+  applicationFee: integer("application_fee"),
+  consultantId: uuid("consultant_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Document management
+export const documents = pgTable("documents", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  type: documentTypeEnum("type").notNull(),
+  fileName: text("file_name").notNull(),
+  filePath: text("file_path").notNull(),
+  fileSize: integer("file_size"),
+  mimeType: text("mime_type"),
+  expiryDate: date("expiry_date"),
+  verified: boolean("verified").default(false),
+  verifiedBy: uuid("verified_by").references(() => users.id),
+  verifiedAt: timestamp("verified_at"),
+  uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
+});
+
+// Counseling sessions
+export const counselingSessions = pgTable("counseling_sessions", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  consultantId: uuid("consultant_id").references(() => users.id).notNull(),
+  sessionDate: timestamp("session_date").notNull(),
+  duration: integer("duration"), // in minutes
+  notes: text("notes"),
+  followUpDate: date("follow_up_date"),
+  sessionType: text("session_type", { enum: ["initial", "follow_up", "document_review", "interview_prep"] }).default("initial"),
+  location: text("location"),
+  recording: text("recording"), // file path for voice recordings
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Visa applications
+export const visaApplications = pgTable("visa_applications", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  country: text("country").notNull(),
+  visaType: text("visa_type").notNull(),
+  status: visaStatusEnum("status").default("preparing"),
+  applicationDate: date("application_date"),
+  interviewDate: date("interview_date"),
+  decisionDate: date("decision_date"),
+  embassy: text("embassy"),
+  visaNumber: text("visa_number"),
+  expiryDate: date("expiry_date"),
+  notes: text("notes"),
+  applicationFee: integer("application_fee"),
+  consultantId: uuid("consultant_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Payment management
+export const payments = pgTable("payments", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  amount: integer("amount").notNull(),
+  currency: text("currency").default("NPR"),
+  type: paymentTypeEnum("type").notNull(),
+  status: paymentStatusEnum("status").default("pending"),
+  dueDate: date("due_date"),
+  paidDate: date("paid_date"),
+  paymentMethod: text("payment_method"),
+  receiptNumber: text("receipt_number"),
+  notes: text("notes"),
+  consultantId: uuid("consultant_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Follow-up reminders
+export const followUps = pgTable("follow_ups", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  consultantId: uuid("consultant_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  dueDate: timestamp("due_date").notNull(),
+  completed: boolean("completed").default(false),
+  completedAt: timestamp("completed_at"),
+  reminderType: text("reminder_type", { enum: ["call", "email", "sms", "meeting"] }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Communication logs
+export const communications = pgTable("communications", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  consultantId: uuid("consultant_id").references(() => users.id).notNull(),
+  type: text("type", { enum: ["email", "sms", "call", "whatsapp", "in_person"] }).notNull(),
+  subject: text("subject"),
+  content: text("content"),
+  direction: text("direction", { enum: ["inbound", "outbound"] }).notNull(),
+  status: text("status", { enum: ["sent", "delivered", "read", "failed"] }).default("sent"),
+  sentAt: timestamp("sent_at").defaultNow().notNull(),
+});
+
+// Relations for education tables
+export const studentsRelations = relations(students, ({ one, many }) => ({
+  user: one(users, { fields: [students.userId], references: [users.id] }),
+  assignedConsultant: one(users, { fields: [students.assignedConsultantId], references: [users.id] }),
+  applications: many(applications),
+  documents: many(documents),
+  counselingSessions: many(counselingSessions),
+  visaApplications: many(visaApplications),
+  payments: many(payments),
+  followUps: many(followUps),
+  communications: many(communications),
+}));
+
+export const universitiesRelations = relations(universities, ({ many }) => ({
+  courses: many(courses),
+  applications: many(applications),
+}));
+
+export const coursesRelations = relations(courses, ({ one, many }) => ({
+  university: one(universities, { fields: [courses.universityId], references: [universities.id] }),
+  applications: many(applications),
+}));
+
+export const applicationsRelations = relations(applications, ({ one }) => ({
+  student: one(students, { fields: [applications.studentId], references: [students.id] }),
+  university: one(universities, { fields: [applications.universityId], references: [universities.id] }),
+  course: one(courses, { fields: [applications.courseId], references: [courses.id] }),
+  consultant: one(users, { fields: [applications.consultantId], references: [users.id] }),
+}));
+
+export const documentsRelations = relations(documents, ({ one }) => ({
+  student: one(students, { fields: [documents.studentId], references: [students.id] }),
+  verifiedBy: one(users, { fields: [documents.verifiedBy], references: [users.id] }),
+}));
+
+export const counselingSessionsRelations = relations(counselingSessions, ({ one }) => ({
+  student: one(students, { fields: [counselingSessions.studentId], references: [students.id] }),
+  consultant: one(users, { fields: [counselingSessions.consultantId], references: [users.id] }),
+}));
+
+export const visaApplicationsRelations = relations(visaApplications, ({ one }) => ({
+  student: one(students, { fields: [visaApplications.studentId], references: [students.id] }),
+  consultant: one(users, { fields: [visaApplications.consultantId], references: [users.id] }),
+}));
+
+export const paymentsRelations = relations(payments, ({ one }) => ({
+  student: one(students, { fields: [payments.studentId], references: [students.id] }),
+  consultant: one(users, { fields: [payments.consultantId], references: [users.id] }),
+}));
+
+export const followUpsRelations = relations(followUps, ({ one }) => ({
+  student: one(students, { fields: [followUps.studentId], references: [students.id] }),
+  consultant: one(users, { fields: [followUps.consultantId], references: [users.id] }),
+}));
+
+export const communicationsRelations = relations(communications, ({ one }) => ({
+  student: one(students, { fields: [communications.studentId], references: [students.id] }),
+  consultant: one(users, { fields: [communications.consultantId], references: [users.id] }),
+}));
+
+// Insert schemas for education tables
+export const insertStudentSchema = createInsertSchema(students).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUniversitySchema = createInsertSchema(universities).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCourseSchema = createInsertSchema(courses).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertApplicationSchema = createInsertSchema(applications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDocumentSchema = createInsertSchema(documents).omit({
+  id: true,
+  uploadedAt: true,
+});
+
+export const insertCounselingSessionSchema = createInsertSchema(counselingSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertVisaApplicationSchema = createInsertSchema(visaApplications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPaymentSchema = createInsertSchema(payments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFollowUpSchema = createInsertSchema(followUps).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCommunicationSchema = createInsertSchema(communications).omit({
+  id: true,
+  sentAt: true,
+});
+
+// Education types
+export type Student = typeof students.$inferSelect;
+export type InsertStudent = z.infer<typeof insertStudentSchema>;
+export type University = typeof universities.$inferSelect;
+export type InsertUniversity = z.infer<typeof insertUniversitySchema>;
+export type Course = typeof courses.$inferSelect;
+export type InsertCourse = z.infer<typeof insertCourseSchema>;
+export type Application = typeof applications.$inferSelect;
+export type InsertApplication = z.infer<typeof insertApplicationSchema>;
+export type Document = typeof documents.$inferSelect;
+export type InsertDocument = z.infer<typeof insertDocumentSchema>;
+export type CounselingSession = typeof counselingSessions.$inferSelect;
+export type InsertCounselingSession = z.infer<typeof insertCounselingSessionSchema>;
+export type VisaApplication = typeof visaApplications.$inferSelect;
+export type InsertVisaApplication = z.infer<typeof insertVisaApplicationSchema>;
+export type Payment = typeof payments.$inferSelect;
+export type InsertPayment = z.infer<typeof insertPaymentSchema>;
+export type FollowUp = typeof followUps.$inferSelect;
+export type InsertFollowUp = z.infer<typeof insertFollowUpSchema>;
+export type Communication = typeof communications.$inferSelect;
+export type InsertCommunication = z.infer<typeof insertCommunicationSchema>;

@@ -30,45 +30,52 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
     },
     { 
       name: "Students", 
-      href: "/clients", 
+      href: "/students", 
       icon: Users,
-      badge: "5",
+      badge: "12",
       color: "text-green-600"
     },
     { 
-      name: "Programs", 
-      href: "/projects", 
+      name: "Universities", 
+      href: "/universities", 
       icon: BookOpen,
-      badge: "2",
+      badge: "85",
       color: "text-purple-600"
     },
     { 
-      name: "Time Tracking", 
-      href: "/time-tracking", 
-      icon: Clock,
-      badge: null,
+      name: "Applications", 
+      href: "/applications", 
+      icon: FileText,
+      badge: "24",
       color: "text-orange-600"
+    },
+    { 
+      name: "Documents", 
+      href: "/documents", 
+      icon: Library,
+      badge: "156",
+      color: "text-indigo-600"
+    },
+    { 
+      name: "Visas", 
+      href: "/visas", 
+      icon: Clock,
+      badge: "8",
+      color: "text-red-600"
     },
     { 
       name: "Analytics", 
       href: "/analytics", 
       icon: BarChart,
       badge: null,
-      color: "text-indigo-600"
+      color: "text-teal-600"
     },
     { 
       name: "Reports", 
       href: "/reports", 
       icon: FileText,
       badge: "3",
-      color: "text-red-600"
-    },
-    { 
-      name: "Knowledge Base", 
-      href: "/knowledge-base", 
-      icon: Library,
-      badge: null,
-      color: "text-teal-600"
+      color: "text-slate-600"
     },
   ];
 

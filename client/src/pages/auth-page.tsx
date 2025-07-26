@@ -25,7 +25,7 @@ export default function AuthPage() {
     password: "",
     firstName: "",
     lastName: "",
-    role: "counselor" as "admin" | "counselor" | "student",
+    role: "consultant" as "admin" | "consultant" | "client",
   });
 
   // Redirect if already logged in
@@ -180,9 +180,9 @@ export default function AuthPage() {
                           <SelectValue placeholder="Select role" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="counselor">Education Counselor</SelectItem>
+                          <SelectItem value="consultant">Education Consultant</SelectItem>
                           <SelectItem value="admin">Admin</SelectItem>
-                          <SelectItem value="student">Student</SelectItem>
+                          <SelectItem value="client">Student</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
