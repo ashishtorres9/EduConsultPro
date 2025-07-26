@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -29,8 +29,13 @@ export default function AuthPage() {
   });
 
   // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      setLocation("/");
+    }
+  }, [user, setLocation]);
+
   if (user) {
-    setLocation("/");
     return null;
   }
 
@@ -45,14 +50,14 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-emerald-600 to-emerald-800">
+    <div className="min-h-screen flex bg-gradient-to-br from-blue-600 to-blue-800">
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
-              <GraduationCap className="h-8 w-8 text-emerald-600" />
+              <GraduationCap className="h-8 w-8 text-blue-600" />
             </div>
-            <h1 className="text-3xl font-bold text-white">EduConsult Pro</h1>
+            <h1 className="text-3xl font-bold text-white">CMST Education Portal</h1>
             <p className="text-blue-100 mt-2">Empowering Educational Excellence</p>
           </div>
 

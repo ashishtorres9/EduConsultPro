@@ -9,13 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, BookOpen, Calendar, Users as UsersIcon, GraduationCap } from "lucide-react";
+import { Plus, BookOpen, Calendar, Users as UsersIcon, GraduationCap, FolderOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Programs() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [programData, setProgramData] = useState({
+  const [projectData, setProjectData] = useState({
     name: "",
     description: "",
     clientId: "",
@@ -26,15 +26,15 @@ export default function Programs() {
 
   const { toast } = useToast();
 
-  const { data: programs, isLoading: programsLoading } = useQuery({
+  const { data: projects, isLoading: projectsLoading } = useQuery({
     queryKey: ["/api/projects"],
   });
 
-  const { data: students } = useQuery({
+  const { data: clients } = useQuery({
     queryKey: ["/api/clients"],
   });
 
-  const createProgramMutation = useMutation({
+  const createProjectMutation = useMutation({
     mutationFn: async (data: any) => {
       const res = await apiRequest("POST", "/api/projects", data);
       return res.json();
@@ -42,7 +42,7 @@ export default function Programs() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
       setIsDialogOpen(false);
-      setProgramData({
+      setProjectData({
         name: "",
         description: "",
         clientId: "",
@@ -93,7 +93,8 @@ export default function Programs() {
   };
 
   const getClientName = (clientId: string) => {
-    const client = clients?.find((c: any) => c.id === clientId);
+    if (!clients || !Array.isArray(clients)) return "Unknown Client";
+    const client = clients.find((c: any) => c.id === clientId);
     return client ? `${client.name} (${client.company})` : "Unknown Client";
   };
 
@@ -154,11 +155,11 @@ export default function Programs() {
                         <SelectValue placeholder="Select client" />
                       </SelectTrigger>
                       <SelectContent>
-                        {clients?.map((client: any) => (
+                        {clients && Array.isArray(clients) ? clients.map((client: any) => (
                           <SelectItem key={client.id} value={client.id}>
                             {client.name} ({client.company})
                           </SelectItem>
-                        ))}
+                        )) : null}
                       </SelectContent>
                     </Select>
                   </div>
@@ -227,7 +228,7 @@ export default function Programs() {
         </div>
 
         {/* Projects Grid */}
-        {!projects || projects.length === 0 ? (
+        {!projects || !Array.isArray(projects) || projects.length === 0 ? (
           <Card>
             <CardContent className="py-12">
               <div className="text-center">
@@ -239,7 +240,7 @@ export default function Programs() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((project: any) => (
+            {projects && Array.isArray(projects) ? projects.map((project: any) => (
               <Card key={project.id} className="hover:shadow-md transition-shadow">
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
@@ -277,7 +278,7 @@ export default function Programs() {
                   </div>
                 </CardContent>
               </Card>
-            ))}
+            )) : null}
           </div>
         )}
       </div>
