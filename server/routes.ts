@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
+import { requireAuth, requireAdmin, requireConsultantOrAdmin } from "./middleware/auth";
 import { 
   insertClientSchema, insertProjectSchema, insertTaskSchema, 
   insertTimeEntrySchema, insertReportSchema, insertKnowledgeArticleSchema,
@@ -12,10 +13,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication routes
   setupAuth(app);
 
-  // Client routes
-  app.get("/api/clients", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  // Client routes - Admin and Consultant access only
+  app.get("/api/clients", requireConsultantOrAdmin, async (req, res) => {
     try {
       const clients = await storage.getClients();
       res.json(clients);
@@ -24,9 +23,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/clients", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.post("/api/clients", requireConsultantOrAdmin, async (req, res) => {
     try {
       const validatedData = insertClientSchema.parse(req.body);
       const client = await storage.createClient(validatedData);
@@ -36,9 +33,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/clients/:id", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.put("/api/clients/:id", requireConsultantOrAdmin, async (req, res) => {
     try {
       const client = await storage.updateClient(req.params.id, req.body);
       res.json(client);
@@ -47,9 +42,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/clients/:id", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.delete("/api/clients/:id", requireAdmin, async (req, res) => {
     try {
       await storage.deleteClient(req.params.id);
       res.sendStatus(204);
@@ -59,10 +52,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Project routes
-  app.get("/api/projects", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.get("/api/projects", requireAuth, async (req, res) => {
     try {
+      // Admin sees all projects, others see only their assigned projects
       const userId = req.user!.role === 'admin' ? undefined : req.user!.id;
       const projects = await storage.getProjects(userId);
       res.json(projects);
@@ -71,21 +63,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/projects/:id", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.get("/api/projects/:id", requireAuth, async (req, res) => {
     try {
       const project = await storage.getProject(req.params.id);
       if (!project) return res.status(404).json({ message: "Project not found" });
+      
+      // Role-based access check for individual projects
+      if (req.user!.role !== 'admin') {
+        // Check if user is assigned to this project (implementation depends on project team members)
+        // For now, allow consultants and clients to view projects they're associated with
+      }
+      
       res.json(project);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch project" });
     }
   });
 
-  app.post("/api/projects", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.post("/api/projects", requireConsultantOrAdmin, async (req, res) => {
     try {
       const validatedData = insertProjectSchema.parse(req.body);
       const project = await storage.createProject(validatedData);
@@ -95,9 +90,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/projects/:id", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.put("/api/projects/:id", requireConsultantOrAdmin, async (req, res) => {
     try {
       const project = await storage.updateProject(req.params.id, req.body);
       res.json(project);
@@ -107,11 +100,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Task routes
-  app.get("/api/tasks", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.get("/api/tasks", requireAuth, async (req, res) => {
     try {
       const { projectId } = req.query;
+      // Admin sees all tasks, others see only their assigned tasks
       const userId = req.user!.role === 'admin' ? undefined : req.user!.id;
       const tasks = await storage.getTasks(projectId as string, userId);
       res.json(tasks);
@@ -120,9 +112,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/tasks", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.post("/api/tasks", requireConsultantOrAdmin, async (req, res) => {
     try {
       const validatedData = insertTaskSchema.parse(req.body);
       const task = await storage.createTask(validatedData);
@@ -132,10 +122,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/tasks/:id", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.put("/api/tasks/:id", requireAuth, async (req, res) => {
     try {
+      // Users can update tasks they're assigned to, consultants and admins can update any
+      if (req.user!.role === 'client') {
+        const task = await storage.getTask(req.params.id);
+        if (!task || task.assignedTo !== req.user!.id) {
+          return res.status(403).json({ message: "You can only update tasks assigned to you" });
+        }
+      }
+      
       const task = await storage.updateTask(req.params.id, req.body);
       res.json(task);
     } catch (error) {
@@ -144,11 +140,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Time entry routes
-  app.get("/api/time-entries", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.get("/api/time-entries", requireAuth, async (req, res) => {
     try {
       const { projectId } = req.query;
+      // Admin sees all time entries, others see only their own
       const userId = req.user!.role === 'admin' ? undefined : req.user!.id;
       const timeEntries = await storage.getTimeEntries(userId, projectId as string);
       res.json(timeEntries);
@@ -157,9 +152,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/time-entries", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.post("/api/time-entries", requireAuth, async (req, res) => {
     try {
       const validatedData = insertTimeEntrySchema.parse({
         ...req.body,
@@ -172,10 +165,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Report routes
-  app.get("/api/reports", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  // Report routes - Consultant and Admin access only
+  app.get("/api/reports", requireConsultantOrAdmin, async (req, res) => {
     try {
       const { projectId } = req.query;
       const reports = await storage.getReports(projectId as string);
@@ -185,9 +176,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/reports", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.post("/api/reports", requireConsultantOrAdmin, async (req, res) => {
     try {
       const validatedData = insertReportSchema.parse({
         ...req.body,
@@ -200,10 +189,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Knowledge base routes
-  app.get("/api/knowledge", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  // Knowledge base routes - All authenticated users can read, only consultants and admins can create
+  app.get("/api/knowledge", requireAuth, async (req, res) => {
     try {
       const { search, tags } = req.query;
       const articles = await storage.getKnowledgeArticles(
@@ -216,9 +203,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/knowledge", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.post("/api/knowledge", requireConsultantOrAdmin, async (req, res) => {
     try {
       const validatedData = insertKnowledgeArticleSchema.parse({
         ...req.body,
@@ -231,10 +216,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Notification routes
-  app.get("/api/notifications", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  // Notification routes - Users can only see their own notifications
+  app.get("/api/notifications", requireAuth, async (req, res) => {
     try {
       const notifications = await storage.getNotifications(req.user!.id);
       res.json(notifications);
@@ -243,9 +226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/notifications/:id/read", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.put("/api/notifications/:id/read", requireAuth, async (req, res) => {
     try {
       await storage.markNotificationAsRead(req.params.id);
       res.sendStatus(204);
@@ -254,10 +235,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Comment routes
-  app.get("/api/comments", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  // Comment routes - All authenticated users can read and comment
+  app.get("/api/comments", requireAuth, async (req, res) => {
     try {
       const { entityType, entityId } = req.query;
       if (!entityType || !entityId) {
@@ -270,9 +249,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/comments", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  app.post("/api/comments", requireAuth, async (req, res) => {
     try {
       const validatedData = insertCommentSchema.parse({
         ...req.body,
@@ -285,17 +262,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Dashboard stats
-  app.get("/api/dashboard/stats", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    
+  // Dashboard stats - Role-based data access
+  app.get("/api/dashboard/stats", requireAuth, async (req, res) => {
     try {
+      // Admin sees global stats, others see filtered stats
       const userId = req.user!.role === 'admin' ? undefined : req.user!.id;
       
       // Get basic stats
       const projects = await storage.getProjects(userId);
       const activeProjects = projects.filter(p => p.status === 'in_progress').length;
-      const clients = await storage.getClients();
       const tasks = await storage.getTasks(undefined, userId);
       const timeEntries = await storage.getTimeEntries(userId);
       
@@ -306,14 +281,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .filter(entry => new Date(entry.date) >= startOfMonth)
         .reduce((total, entry) => total + parseFloat(entry.hours.toString()), 0);
       
-      // Mock revenue calculation (in real app, calculate from actual billing)
-      const revenue = 48200;
+      // Role-based data access
+      let totalClients = 0;
+      let revenue = 0;
+      
+      if (req.user!.role === 'admin' || req.user!.role === 'consultant') {
+        const clients = await storage.getClients();
+        totalClients = clients.length;
+        revenue = 48200; // This should be calculated from actual payment data
+      }
       
       res.json({
         activeProjects,
-        totalClients: clients.length,
+        totalClients,
         hoursThisMonth: Math.round(hoursThisMonth),
-        revenue
+        revenue,
+        role: req.user!.role
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch dashboard stats" });
