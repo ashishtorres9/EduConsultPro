@@ -18,7 +18,7 @@ export const paymentStatusEnum = pgEnum("payment_status", ["pending", "paid", "o
 export const paymentTypeEnum = pgEnum("payment_type", ["consultation", "application", "visa", "commission", "tuition"]);
 
 // Users table - Enhanced for Nepal education consultancy
-export const users = pgTable("users", {
+export const users: any = pgTable("users", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
@@ -160,7 +160,7 @@ export const notifications = pgTable("notifications", {
 });
 
 // Comments table
-export const comments = pgTable("comments", {
+export const comments: any = pgTable("comments", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   content: text("content").notNull(),
   authorId: uuid("author_id").references(() => users.id).notNull(),
@@ -172,7 +172,7 @@ export const comments = pgTable("comments", {
 });
 
 // Relations
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations: any = relations(users, ({ many }) => ({
   clientProfile: many(clients),
   projectTeamMembers: many(projectTeamMembers),
   assignedTasks: many(tasks),
@@ -228,7 +228,7 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
   user: one(users, { fields: [notifications.userId], references: [users.id] }),
 }));
 
-export const commentsRelations = relations(comments, ({ one, many }) => ({
+export const commentsRelations: any = relations(comments, ({ one, many }) => ({
   author: one(users, { fields: [comments.authorId], references: [users.id] }),
   parent: one(comments, { fields: [comments.parentId], references: [comments.id] }),
   replies: many(comments, { relationName: "parent_child" }),

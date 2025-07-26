@@ -105,7 +105,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
+    const [user] = await db.insert(users).values(insertUser).returning() as User[];
     return user;
   }
 
@@ -193,11 +193,11 @@ export class DatabaseStorage implements IStorage {
     let query = db.select().from(tasks);
     
     if (projectId && userId) {
-      query = query.where(and(eq(tasks.projectId, projectId), eq(tasks.assignedTo, userId)));
+      query = query.where(and(eq(tasks.projectId, projectId), eq(tasks.assignedTo, userId))) as any;
     } else if (projectId) {
-      query = query.where(eq(tasks.projectId, projectId));
+      query = query.where(eq(tasks.projectId, projectId)) as any;
     } else if (userId) {
-      query = query.where(eq(tasks.assignedTo, userId));
+      query = query.where(eq(tasks.assignedTo, userId)) as any;
     }
     
     return await query.orderBy(desc(tasks.createdAt));
@@ -227,11 +227,11 @@ export class DatabaseStorage implements IStorage {
     let query = db.select().from(timeEntries);
     
     if (userId && projectId) {
-      query = query.where(and(eq(timeEntries.userId, userId), eq(timeEntries.projectId, projectId)));
+      query = query.where(and(eq(timeEntries.userId, userId), eq(timeEntries.projectId, projectId))) as any;
     } else if (userId) {
-      query = query.where(eq(timeEntries.userId, userId));
+      query = query.where(eq(timeEntries.userId, userId)) as any;
     } else if (projectId) {
-      query = query.where(eq(timeEntries.projectId, projectId));
+      query = query.where(eq(timeEntries.projectId, projectId)) as any;
     }
     
     return await query.orderBy(desc(timeEntries.date));
@@ -256,7 +256,7 @@ export class DatabaseStorage implements IStorage {
     let query = db.select().from(reports);
     
     if (projectId) {
-      query = query.where(eq(reports.projectId, projectId));
+      query = query.where(eq(reports.projectId, projectId)) as any;
     }
     
     return await query.orderBy(desc(reports.createdAt));
@@ -291,7 +291,7 @@ export class DatabaseStorage implements IStorage {
         or(
           ilike(knowledgeArticles.title, `%${searchTerm}%`),
           ilike(knowledgeArticles.content, `%${searchTerm}%`)
-        )
+        ) as any
       );
     }
     
@@ -343,7 +343,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createComment(insertComment: InsertComment): Promise<Comment> {
-    const [comment] = await db.insert(comments).values(insertComment).returning();
+    const [comment] = await db.insert(comments).values(insertComment).returning() as Comment[];
     return comment;
   }
 }
