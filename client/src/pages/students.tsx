@@ -83,27 +83,36 @@ export default function Students() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "inquiry":
-        return "bg-gray-100 text-gray-700";
-      case "counseling":
-        return "bg-blue-100 text-blue-700";
-      case "document_prep":
-        return "bg-yellow-100 text-yellow-700";
-      case "university_app":
-        return "bg-orange-100 text-orange-700";
-      case "visa":
-        return "bg-purple-100 text-purple-700";
-      case "departure":
-        return "bg-green-100 text-green-700";
-      case "completed":
-        return "bg-emerald-100 text-emerald-700";
-      default:
-        return "bg-gray-100 text-gray-700";
+      case "inquiry": return "bg-gray-100 text-gray-700";
+      case "counseling": return "bg-blue-100 text-blue-700";
+      case "choose_country_course": return "bg-purple-100 text-purple-700";
+      case "document_collection": return "bg-yellow-100 text-yellow-700";
+      case "university_application": return "bg-orange-100 text-orange-700";
+      case "admission_offer": return "bg-cyan-100 text-cyan-700";
+      case "visa_application": return "bg-pink-100 text-pink-700";
+      case "visa_approved": return "bg-green-100 text-green-700";
+      case "pre_departure_training": return "bg-indigo-100 text-indigo-700";
+      case "student_departs": return "bg-emerald-100 text-emerald-700";
+      case "alumni_network": return "bg-slate-100 text-slate-700";
+      default: return "bg-gray-100 text-gray-700";
     }
   };
 
   const formatStatus = (status: string) => {
-    return status.split("_").map(word => 
+    const statusMap: { [key: string]: string } = {
+      "inquiry": "Initial Inquiry",
+      "counseling": "Counseling Session", 
+      "choose_country_course": "Country & Course Selection",
+      "document_collection": "Document Collection",
+      "university_application": "University Application",
+      "admission_offer": "Admission Offer",
+      "visa_application": "Visa Application",
+      "visa_approved": "Visa Approved",
+      "pre_departure_training": "Pre-Departure Training",
+      "student_departs": "Student Departed",
+      "alumni_network": "Alumni Network"
+    };
+    return statusMap[status] || status.split("_").map(word => 
       word.charAt(0).toUpperCase() + word.slice(1)
     ).join(" ");
   };
@@ -322,13 +331,17 @@ export default function Students() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="inquiry">Inquiry</SelectItem>
-                  <SelectItem value="counseling">Counseling</SelectItem>
-                  <SelectItem value="document_prep">Document Prep</SelectItem>
-                  <SelectItem value="university_app">University Application</SelectItem>
-                  <SelectItem value="visa">Visa Process</SelectItem>
-                  <SelectItem value="departure">Departure</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="inquiry">Initial Inquiry</SelectItem>
+                  <SelectItem value="counseling">Counseling Session</SelectItem>
+                  <SelectItem value="choose_country_course">Country & Course Selection</SelectItem>
+                  <SelectItem value="document_collection">Document Collection</SelectItem>
+                  <SelectItem value="university_application">University Application</SelectItem>
+                  <SelectItem value="admission_offer">Admission Offer</SelectItem>
+                  <SelectItem value="visa_application">Visa Application</SelectItem>
+                  <SelectItem value="visa_approved">Visa Approved</SelectItem>
+                  <SelectItem value="pre_departure_training">Pre-Departure Training</SelectItem>
+                  <SelectItem value="student_departs">Student Departed</SelectItem>
+                  <SelectItem value="alumni_network">Alumni Network</SelectItem>
                 </SelectContent>
               </Select>
             </div>

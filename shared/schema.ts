@@ -9,7 +9,7 @@ export const userRoleEnum = pgEnum("user_role", ["admin", "consultant", "client"
 export const projectStatusEnum = pgEnum("project_status", ["not_started", "in_progress", "review", "completed", "on_hold"]);
 export const taskStatusEnum = pgEnum("task_status", ["not_started", "in_progress", "completed"]);
 export const taskPriorityEnum = pgEnum("task_priority", ["low", "medium", "high"]);
-export const studentStatusEnum = pgEnum("student_status", ["inquiry", "counseling", "document_prep", "university_app", "visa", "departure", "completed"]);
+export const studentStatusEnum = pgEnum("student_status", ["inquiry", "counseling", "choose_country_course", "document_collection", "university_application", "admission_offer", "visa_application", "visa_approved", "pre_departure_training", "student_departs", "alumni_network"]);
 export const applicationStatusEnum = pgEnum("application_status", ["draft", "submitted", "under_review", "approved", "rejected", "waitlisted"]);
 export const visaStatusEnum = pgEnum("visa_status", ["preparing", "submitted", "under_review", "approved", "rejected", "interview_scheduled"]);
 export const documentTypeEnum = pgEnum("document_type", ["passport", "ielts", "toefl", "transcript", "sop", "financial_proof", "citizenship", "photo", "cv", "recommendation"]);
@@ -313,6 +313,10 @@ export const students = pgTable("students", {
   budget: integer("budget"),
   preferredCountries: text("preferred_countries").array(),
   currentStatus: studentStatusEnum("current_status").default("inquiry"),
+  nextFollowUpDate: date("next_follow_up_date"),
+  lastContactDate: date("last_contact_date"),
+  sourceOfInquiry: text("source_of_inquiry"), // website, referral, social media, etc
+  expectedDeparture: date("expected_departure"),
   assignedConsultantId: uuid("assigned_consultant_id").references(() => users.id),
   emergencyContact: text("emergency_contact"),
   parentName: text("parent_name"),
