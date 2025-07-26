@@ -1,0 +1,68 @@
+You are a full-stack software development agent tasked with building a **Consultancy Management Application** to help consulting firms manage clients, projects, data analysis, reporting, collaboration, and knowledge.
+
+🎯 **Goal**: Create a secure, scalable web application that supports the end-to-end consultancy workflow — from client onboarding to project closure and knowledge archiving.
+
+---
+
+🔧 **Core Features to Implement**:
+
+1. **User Authentication & Roles**
+   - Sign-up/Login (email + password)
+   - Role-based access: Admin, Consultant, Client
+   - Optional: Google OAuth and 2FA
+
+2. **Client & Project Management**
+   - Add/edit clients (name, company, contact info)
+   - Create projects (title, description, start/end date)
+   - Assign team members to projects
+   - Task management: To-do lists, deadlines, status (Not Started, In Progress, Done)
+
+3. **Time Tracking & Billing**
+   - Log hours per task/project
+   - View weekly timesheets
+   - Generate invoices (PDF) based on hourly rates
+
+4. **Data Analytics Module**
+   - Upload CSV/Excel files
+   - Clean and preview data (remove duplicates, handle missing values)
+   - Visualize data: bar charts, line graphs, pie charts
+   - Predefined KPIs (e.g., revenue trends, customer segmentation)
+
+5. **Reporting Engine**
+   - Use templates to generate reports (PDF and PowerPoint)
+   - Auto-fill charts and insights from analytics
+   - Allow comments and version history
+
+6. **Client Portal**
+   - Secure view-only access for clients
+   - Share reports, leave feedback, view project status
+
+7. **Knowledge Base**
+   - Add, tag, and search articles (e.g., case studies, frameworks)
+   - Upload documents (PDF, PPT)
+   - Full-text search with filters
+
+8. **Notifications & Collaboration**
+   - In-app notifications (e.g., task assigned, report ready)
+   - Comment threads on tasks and reports
+   - Calendar view for milestones and meetings
+
+9. **Security & Compliance**
+   - Data encryption (use environment variables for secrets)
+   - Role-based permissions (e.g., clients can't edit projects)
+   - Audit log for key actions
+
+---
+
+🛠️ **Tech Stack Requirements**:
+- **Frontend**: React.js (with Tailwind CSS for styling)
+- **Backend**: Node.js + Express
+- **Database**: PostgreSQL (via NeDB or Replit's built-in DB, or mock with JSON if needed)
+- **File Storage**: Local or simulated (for Replit limitations)
+- **PDF Generation**: `pdf-lib` or `html-pdf`
+- **Charts**: Chart.js or Recharts
+- **Hosting**: Run on Replit (Node.js environment)
+
+---
+
+📌 **Project Structure** (Create these folders/files):

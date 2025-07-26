@@ -1,0 +1,118 @@
+consultancy-app/
+│
+├── /client/                       # Frontend: React Application
+│   ├── /public/
+│   │   ├── index.html
+│   │   └── favicon.ico
+│   ├── /src/
+│   │   ├── /components/            # Reusable UI components
+│   │   │   ├── Header.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   ├── TaskCard.jsx
+│   │   │   ├── ReportPreview.jsx
+│   │   │   └── ChartWidget.jsx
+│   │   │
+│   │   ├── /pages/                 # Page-level components
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── Clients.jsx
+│   │   │   ├── Projects.jsx
+│   │   │   ├── Analytics.jsx
+│   │   │   ├── Reports.jsx
+│   │   │   ├── KnowledgeBase.jsx
+│   │   │   ├── ClientPortal.jsx
+│   │   │   ├── Login.jsx
+│   │   │   └── Profile.jsx
+│   │   │
+│   │   ├── /services/              # API calls (Axios wrappers)
+│   │   │   ├── authService.js
+│   │   │   ├── clientService.js
+│   │   │   ├── projectService.js
+│   │   │   ├── dataService.js
+│   │   │   └── reportService.js
+│   │   │
+│   │   ├── /utils/                 # Helper functions
+│   │   │   ├── auth.js             # JWT handling
+│   │   │   ├── formatDate.js
+│   │   │   └── theme.js            # For dark/light mode
+│   │   │
+│   │   ├── /assets/                # Static assets
+│   │   │   ├── /logos/
+│   │   │   ├── /styles/            # Global CSS/Tailwind
+│   │   │   └── /templates/         # Report templates (PPTX/HTML)
+│   │   │
+│   │   ├── /hooks/                 # Custom React hooks
+│   │   │   ├── useAuth.js
+│   │   │   └── useFetch.js
+│   │   │
+│   │   ├── App.js                  # Main component with routing
+│   │   ├── index.js                # React DOM render
+│   │   └── routes.js               # React Router configuration
+│   │
+│   ├── package.json
+│   ├── tailwind.config.js
+│   └── vite.config.js              # or webpack.config.js
+│
+├── /server/                        # Backend: Node.js + Express
+│   ├── /controllers/               # Business logic
+│   │   ├── authController.js
+│   │   ├── clientController.js
+│   │   ├── projectController.js
+│   │   ├── taskController.js
+│   │   ├── dataController.js
+│   │   ├── reportController.js
+│   │   ├── knowledgeController.js
+│   │   └── userController.js
+│   │
+│   ├── /routes/                    # API route definitions
+│   │   ├── authRoutes.js
+│   │   ├── clientRoutes.js
+│   │   ├── projectRoutes.js
+│   │   ├── dataRoutes.js
+│   │   ├── reportRoutes.js
+│   │   ├── knowledgeRoutes.js
+│   │   └── index.js                # Main router
+│   │
+│   ├── /middleware/                # Custom middleware
+│   │   ├── auth.js                 # JWT verification
+│   │   ├── roles.js                # Role-based access
+│   │   └── errorHandler.js
+│   │
+│   ├── /models/                    # Data models
+│   │   ├── User.js
+│   │   ├── Client.js
+│   │   ├── Project.js
+│   │   ├── Task.js
+│   │   ├── Report.js
+│   │   ├── KnowledgeArticle.js
+│   │   └── TimeEntry.js
+│   │
+│   ├── /services/                  # Business logic & external integrations
+│   │   ├── emailService.js         # e.g., welcome emails
+│   │   ├── pdfService.js           # Generate PDF reports
+│   │   ├── pptxService.js          # Generate PowerPoint
+│   │   └── analyticsService.js     # Data processing
+│   │
+│   ├── /utils/                     # Shared utilities
+│   │   ├── db.js                   # DB connection
+│   │   ├── generateToken.js
+│   │   └── validate.js
+│   │
+│   ├── /uploads/                   # Simulated file uploads (CSV, Excel, etc.)
+│   │   ├── /data/
+│   │   └── /reports/
+│   │
+│   ├── /templates/                 # Report templates (HTML/PUG)
+│   │   └── report-template.html
+│   │
+│   ├── server.js                   # Entry point
+│   └── package.json
+│
+├── /shared/                        # Optional: Shared code (types, constants)
+│   ├── constants.js                # Roles, statuses, etc.
+│   └── types.js                    # TypeScript types (if used)
+│
+├── .env                            # Environment variables
+├── .gitignore
+├── package.json                    # Root: For running both client & server
+├── README.md                       # Project documentation
+└── LICENSE                         # e.g., MIT
