@@ -29,7 +29,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       color: "text-blue-600"
     },
     { 
-      name: "Students", 
+      name: "Nepal Students", 
       href: "/students", 
       icon: Users,
       badge: "12",

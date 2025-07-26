@@ -309,64 +309,148 @@ export type InsertComment = z.infer<typeof insertCommentSchema>;
 
 // Education-specific tables for Nepal consultancy features
 
-// Students table - Extended student information
+// Students table - Nepal-specific student information
 export const students = pgTable("students", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: uuid("user_id").references(() => users.id).notNull(),
+  userId: uuid("user_id").references(() => users.id),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  email: text("email").unique().notNull(),
+  phone: text("phone").notNull(),
+  whatsappNumber: text("whatsapp_number"),
   dateOfBirth: date("date_of_birth"),
-  citizenship: text("citizenship"),
+  gender: text("gender"), // Male, Female, Other
+  citizenship: text("citizenship").default("Nepali"),
+  citizenshipNumber: text("citizenship_number"),
   passportNumber: text("passport_number"),
   passportExpiry: date("passport_expiry"),
+  passportIssueDate: date("passport_issue_date"),
+  permanentAddress: text("permanent_address"),
+  temporaryAddress: text("temporary_address"),
+  district: text("district"), // Nepal districts
+  province: text("province"), // Nepal provinces
+  municipality: text("municipality"),
+  wardNumber: text("ward_number"),
+  emergencyContact: text("emergency_contact"),
+  emergencyPhone: text("emergency_phone"),
+  emergencyRelation: text("emergency_relation"),
+  photo: text("photo"),
+  currentStatus: studentStatusEnum("current_status").default("inquiry"),
+  preferredCountries: text("preferred_countries").array(), // Japan, Korea, Canada, Australia, etc.
+  academicLevel: text("academic_level"), // SEE, +2, Bachelor, Master
+  intakePreference: text("intake_preference"), // Spring, Fall, Summer
+  budgetRangeNPR: text("budget_range_npr"), // Budget in NPR
+  budgetRangeUSD: text("budget_range_usd"), // Budget in USD
   ieltsScore: real("ielts_score"),
   toeflScore: real("toefl_score"),
-  gradePercentage: real("grade_percentage"),
-  previousEducation: text("previous_education"),
-  careerPreferences: text("career_preferences").array(),
-  budget: integer("budget"),
-  preferredCountries: text("preferred_countries").array(),
-  currentStatus: studentStatusEnum("current_status").default("inquiry"),
+  pteScore: real("pte_score"),
+  englishProficiency: text("english_proficiency"),
+  workExperience: text("work_experience"),
+  fatherName: text("father_name"),
+  motherName: text("mother_name"),
+  fatherOccupation: text("father_occupation"),
+  motherOccupation: text("mother_occupation"),
+  familyIncome: text("family_income"),
+  maritalStatus: text("marital_status"),
+  assignedConsultantId: uuid("assigned_consultant_id").references(() => users.id),
+  leadSource: text("lead_source"), // Facebook, Walk-in, Referral, Website, Instagram
+  referredBy: text("referred_by"),
   nextFollowUpDate: date("next_follow_up_date"),
   lastContactDate: date("last_contact_date"),
-  sourceOfInquiry: text("source_of_inquiry"), // website, referral, social media, etc
   expectedDeparture: date("expected_departure"),
-  assignedConsultantId: uuid("assigned_consultant_id").references(() => users.id),
-  emergencyContact: text("emergency_contact"),
-  parentName: text("parent_name"),
-  parentPhone: text("parent_phone"),
-  address: text("address"),
+  notes: text("notes"),
+  highSchoolName: text("high_school_name"),
+  highSchoolBoard: text("high_school_board"), // NEB, CBSE, etc.
+  highSchoolGrade: text("high_school_grade"),
+  highSchoolYear: text("high_school_year"),
+  bachelorsUniversity: text("bachelors_university"),
+  bachelorsProgram: text("bachelors_program"),
+  bachelorsGPA: text("bachelors_gpa"),
+  bachelorsYear: text("bachelors_year"),
+  mastersUniversity: text("masters_university"),
+  mastersProgram: text("masters_program"),
+  mastersGPA: text("masters_gpa"),
+  mastersYear: text("masters_year"),
+  hasGaps: boolean("has_gaps").default(false),
+  gapYearReason: text("gap_year_reason"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// Universities table
+// Universities table - Partner universities database for Nepal students
 export const universities = pgTable("universities", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   country: text("country").notNull(),
   city: text("city"),
+  state: text("state"),
+  establishedYear: integer("established_year"),
+  type: text("type"), // public, private, government
   ranking: integer("ranking"),
+  worldRanking: integer("world_ranking"),
+  tuitionFeeRange: text("tuition_fee_range"),
+  livingCostRange: text("living_cost_range"),
+  applicationDeadlines: text("application_deadlines"),
+  intakes: text("intakes").array(), // Spring, Fall, Summer, Winter
   website: text("website"),
-  commissionRate: real("commission_rate"),
   contactEmail: text("contact_email"),
-  requirements: text("requirements").array(),
-  description: text("description"),
+  contactPhone: text("contact_phone"),
+  commissionRate: real("commission_rate"), // percentage
+  commissionStructure: text("commission_structure"), // per student, percentage, etc.
+  isPartner: boolean("is_partner").default(false),
+  partnerSince: date("partner_since"),
+  minimumGPA: text("minimum_gpa"),
+  minimumIELTS: text("minimum_ielts"),
+  minimumTOEFL: text("minimum_toefl"),
+  minimumPTE: text("minimum_pte"),
+  englishRequirements: text("english_requirements"),
+  scholarshipsAvailable: boolean("scholarships_available").default(false),
+  scholarshipDetails: text("scholarship_details"),
+  campusSize: text("campus_size"),
+  studentPopulation: integer("student_population"),
+  internationalStudents: integer("international_students"),
+  nepaliStudents: integer("nepali_students"), // Number of Nepali students
+  accommodationOptions: text("accommodation_options").array(),
+  nearestAirport: text("nearest_airport"),
+  weatherInfo: text("weather_info"),
+  safetyRating: text("safety_rating"),
+  costOfLiving: text("cost_of_living"),
+  workPermissions: text("work_permissions"), // Part-time work allowed
+  postStudyWork: text("post_study_work"), // Post-graduation work permit
+  popularPrograms: text("popular_programs").array(),
+  notes: text("notes"),
   logoUrl: text("logo_url"),
+  brochureUrl: text("brochure_url"),
+  virtualTourUrl: text("virtual_tour_url"),
+  description: text("description"),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Courses table
+// Courses table - Enhanced with Nepal-specific information
 export const courses = pgTable("courses", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   universityId: uuid("university_id").references(() => universities.id).notNull(),
   name: text("name").notNull(),
   level: courseLevelEnum("level").notNull(),
-  duration: text("duration"),
+  duration: text("duration"), // 1 year, 2 years, etc.
   tuitionFee: integer("tuition_fee"),
   currency: text("currency").default("USD"),
+  tuitionFeeNPR: integer("tuition_fee_npr"), // Converted to NPR for local reference
+  applicationFee: integer("application_fee"),
   intakeDates: text("intake_dates").array(),
   requirements: text("requirements").array(),
+  englishRequirement: text("english_requirement"), // IELTS 6.0, TOEFL 80, etc.
+  academicRequirement: text("academic_requirement"), // 65% in Bachelor's, etc.
+  workExperienceRequired: boolean("work_experience_required").default(false),
   description: text("description"),
+  careerProspects: text("career_prospects"),
+  averageSalary: text("average_salary"),
+  jobMarketDemand: text("job_market_demand"), // High, Medium, Low
+  practicalTraining: boolean("practical_training").default(false), // Internship/Co-op included
+  researchOpportunities: boolean("research_opportunities").default(false),
+  isPopularWithNepalis: boolean("is_popular_with_nepalis").default(false),
+  nepaliStudentSuccess: text("nepali_student_success"), // Success stories
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

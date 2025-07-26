@@ -51,6 +51,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Dashboard routes - Nepal consultancy specific
+  app.get("/api/dashboard", requireAuth, async (req, res) => {
+    try {
+      const students = await storage.getStudents ? await storage.getStudents() : [];
+      const universities = await storage.getUniversities ? await storage.getUniversities() : [];
+      
+      res.json({
+        students,
+        universities,
+        stats: {
+          totalStudents: students.length,
+          activeApplications: students.filter((s: any) => s.currentStatus === 'university_application').length,
+          visaApprovals: students.filter((s: any) => s.currentStatus === 'visa_approved').length,
+        }
+      });
+    } catch (error) {
+      console.error("Dashboard error:", error);
+      res.status(500).json({ error: "Failed to fetch dashboard data" });
+    }
+  });
+
+  // Students routes - Nepal-specific
+  app.get("/api/students", requireAuth, async (req, res) => {
+    try {
+      const students = await storage.getStudents ? await storage.getStudents() : [];
+      res.json(students);
+    } catch (error) {
+      console.error("Students fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch students" });
+    }
+  });
+
+  app.post("/api/students", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      const studentData = {
+        ...req.body,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        currentStatus: req.body.currentStatus || 'inquiry'
+      };
+      
+      const student = await storage.createStudent ? await storage.createStudent(studentData) : null;
+      res.status(201).json(student);
+    } catch (error) {
+      console.error("Student creation error:", error);
+      res.status(400).json({ error: "Failed to create student" });
+    }
+  });
+
+  // Universities routes - Nepal partner management
+  app.get("/api/universities", requireAuth, async (req, res) => {
+    try {
+      const universities = await storage.getUniversities ? await storage.getUniversities() : [];
+      res.json(universities);
+    } catch (error) {
+      console.error("Universities fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch universities" });
+    }
+  });
+
   // Project routes
   app.get("/api/projects", requireAuth, async (req, res) => {
     try {

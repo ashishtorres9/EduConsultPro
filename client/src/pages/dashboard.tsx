@@ -24,13 +24,20 @@ export default function Dashboard() {
     queryKey: ["/api/dashboard"],
   });
 
-  // Sample data matching the screenshots
+  // Nepal-specific consultancy metrics
   const metrics = {
     studentsThisMonth: 47,
     visaSuccessRateJapan: 92,
     revenueNPR: 1850000,
     pendingDocumentSubmissions: 12,
-    topAgent: "Sunita Thapa"
+    topAgent: "Sunita Thapa",
+    totalStudents: 47,
+    activeApplications: 45,
+    visaApprovals: 12,
+    monthlyRevenue: 850000,
+    upcomingDeadlines: 8,
+    pendingDocuments: 23,
+    successRate: 92,
   };
 
   const recentStudents = [

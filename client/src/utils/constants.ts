@@ -4,6 +4,44 @@ export const USER_ROLES = {
   CLIENT: 'client'
 } as const;
 
+// Nepal-specific constants
+export const NEPAL_DISTRICTS = [
+  'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Chitwan', 'Kaski', 'Rupandehi',
+  'Morang', 'Jhapa', 'Sunsari', 'Kailali', 'Kanchanpur', 'Dang',
+  'Banke', 'Bardiya', 'Siraha', 'Saptari', 'Dhanusha', 'Mahottari',
+  'Sarlahi', 'Rautahat', 'Bara', 'Parsa', 'Nawalparasi', 'Kapilvastu',
+  'Arghakhanchi', 'Gulmi', 'Palpa', 'Syangja', 'Parbat', 'Baglung',
+  'Myagdi', 'Mustang', 'Manang', 'Lamjung', 'Tanahun', 'Gorkha',
+  'Dhading', 'Nuwakot', 'Rasuwa', 'Sindhupalchok', 'Kavrepalanchok',
+  'Ramechhap', 'Dolakha', 'Sindhuli', 'Makwanpur', 'Sarlahi', 'Mahottari'
+] as const;
+
+export const NEPAL_PROVINCES = [
+  'Province 1', 'Madhesh Province', 'Bagmati Province', 'Gandaki Province',
+  'Lumbini Province', 'Karnali Province', 'Sudurpashchim Province'
+] as const;
+
+export const DESTINATION_COUNTRIES = [
+  'Japan', 'Korea', 'Canada', 'Australia', 'USA', 'UK', 'Germany', 'New Zealand'
+] as const;
+
+export const EDUCATION_LEVELS = [
+  'SEE', '+2/A Level', 'Bachelor', 'Master', 'PhD'
+] as const;
+
+export const INTAKE_SEASONS = [
+  'Spring', 'Fall', 'Summer', 'Winter'
+] as const;
+
+export const LEAD_SOURCES = [
+  'Facebook', 'Instagram', 'Website', 'Walk-in', 'Referral', 'WhatsApp',
+  'Google Ads', 'YouTube', 'Education Fair', 'Partner School'
+] as const;
+
+export const ENGLISH_TESTS = [
+  'IELTS', 'TOEFL', 'PTE', 'Duolingo', 'None'
+] as const;
+
 export const PROJECT_STATUSES = {
   NOT_STARTED: 'not_started',
   IN_PROGRESS: 'in_progress',
