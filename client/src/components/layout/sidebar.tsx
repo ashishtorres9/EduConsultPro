@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { 
   GraduationCap, Home, Users, BookOpen, Clock, 
   BarChart, FileText, Library, Settings, LogOut, 
-  ChevronDown, Bell, Search
+  ChevronDown, Bell, Search, Bot
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,13 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       icon: Clock,
       badge: "8",
       color: "text-red-600"
+    },
+    { 
+      name: "AI & Automation", 
+      href: "/ai-automation", 
+      icon: Bot,
+      badge: "New",
+      color: "text-purple-600"
     },
     { 
       name: "Analytics", 

@@ -363,6 +363,140 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // AI & Automation Routes
+  const { aiService } = await import('./services/aiService.js');
+  const { emailService } = await import('./services/emailService.js');
+  const { automationService } = await import('./services/automationService.js');
+
+  // AI Chatbot FAQ endpoint
+  app.post("/api/ai/chat", requireAuth, async (req, res) => {
+    try {
+      const { question } = req.body;
+      if (!question) {
+        return res.status(400).json({ error: "Question is required" });
+      }
+      
+      const answer = await aiService.answerFAQ(question);
+      res.json({ answer });
+    } catch (error) {
+      console.error("AI Chat error:", error);
+      res.status(500).json({ error: "Failed to get AI response" });
+    }
+  });
+
+  // Voice-to-text transcription and summarization
+  app.post("/api/ai/transcribe", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      const { audioText, language } = req.body;
+      if (!audioText) {
+        return res.status(400).json({ error: "Audio text is required" });
+      }
+      
+      const result = await aiService.transcribeAndSummarize(audioText, language || 'nepali');
+      res.json(result);
+    } catch (error) {
+      console.error("Transcription error:", error);
+      res.status(500).json({ error: "Failed to process transcription" });
+    }
+  });
+
+  // Deadline prediction and delay analysis
+  app.post("/api/ai/predict-delays", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      const { studentId } = req.body;
+      if (!studentId) {
+        return res.status(400).json({ error: "Student ID is required" });
+      }
+      
+      const students = await storage.getStudents();
+      const student = students.find((s: any) => s.id === studentId);
+      
+      if (!student) {
+        return res.status(404).json({ error: "Student not found" });
+      }
+      
+      // Simple deadline simulation for demonstration
+      const mockDeadlines = [
+        { documentName: 'IELTS Certificate', date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
+        { documentName: 'University Application', date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) }
+      ];
+      
+      const prediction = await aiService.predictDelays(student, mockDeadlines);
+      res.json(prediction);
+    } catch (error) {
+      console.error("Delay prediction error:", error);
+      res.status(500).json({ error: "Failed to predict delays" });
+    }
+  });
+
+  // Manual automation triggers
+  app.post("/api/automation/check-deadlines", requireAdmin, async (req, res) => {
+    try {
+      await automationService.checkDocumentDeadlines();
+      res.json({ message: "Deadline check completed successfully" });
+    } catch (error) {
+      console.error("Deadline check error:", error);
+      res.status(500).json({ error: "Failed to check deadlines" });
+    }
+  });
+
+  app.post("/api/automation/run-daily", requireAdmin, async (req, res) => {
+    try {
+      await automationService.runDailyAutomation();
+      res.json({ message: "Daily automation completed successfully" });
+    } catch (error) {
+      console.error("Daily automation error:", error);
+      res.status(500).json({ error: "Failed to run daily automation" });
+    }
+  });
+
+  // Send test notification
+  app.post("/api/automation/test-notification", requireAdmin, async (req, res) => {
+    try {
+      const { type, studentId } = req.body;
+      const students = await storage.getStudents();
+      const student = students.find((s: any) => s.id === studentId);
+      
+      if (!student) {
+        return res.status(404).json({ error: "Student not found" });
+      }
+      
+      let success = false;
+      const studentName = `${student.first_name} ${student.last_name}`;
+      
+      switch (type) {
+        case 'document_reminder':
+          success = await emailService.sendDocumentReminder(
+            student.email, 
+            studentName, 
+            'IELTS Certificate', 
+            3
+          );
+          break;
+        case 'visa_approval':
+          const country = Array.isArray(student.preferred_countries) 
+            ? student.preferred_countries[0] 
+            : student.preferred_countries;
+          success = await emailService.sendVisaApproval(student.email, studentName, country);
+          break;
+        case 'urgent_alert':
+          success = await emailService.sendUrgentAlert(
+            student.email, 
+            studentName, 
+            'Please submit your missing documents within 24 hours to avoid application delays.'
+          );
+          break;
+        default:
+          return res.status(400).json({ error: "Invalid notification type" });
+      }
+      
+      res.json({ success, message: success ? "Test notification sent" : "Failed to send notification" });
+    } catch (error) {
+      console.error("Test notification error:", error);
+      res.status(500).json({ error: "Failed to send test notification" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
