@@ -558,10 +558,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { channel, message } = req.body;
       const sender = req.user?.username || 'Unknown';
       
-      console.log(`[Team Chat] ${sender} in #${channel}: ${message}`);
+      // Import communication service dynamically to avoid import issues
+      const { communicationService } = await import('./services/communicationService.js');
+      const success = await communicationService.sendTeamMessage(channel, message, sender);
       
-      res.json({ success: true, timestamp: new Date() });
+      if (success) {
+        res.json({ success: true, timestamp: new Date() });
+      } else {
+        res.status(500).json({ message: "Failed to send team message" });
+      }
     } catch (error) {
+      console.error('Team message API error:', error);
       res.status(500).json({ message: "Failed to send team message" });
     }
   });

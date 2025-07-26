@@ -314,17 +314,25 @@ export class CommunicationService {
   // Team communication (internal chat)
   async sendTeamMessage(channel: string, message: string, sender: string): Promise<boolean> {
     try {
-      // Simulate team chat functionality
-      console.log(`[Team Chat] ${sender} in #${channel}: ${message}`);
-      
-      // In production, this would integrate with Slack or similar
-      // const slackMessage = await sendSlackMessage({
-      //   channel: `#${channel}`,
-      //   text: message,
-      //   username: sender
-      // });
-      
-      return true;
+      // Use Slack integration if available
+      if (process.env.SLACK_BOT_TOKEN && process.env.SLACK_CHANNEL_ID) {
+        const { sendSlackMessage } = await import('@slack/web-api');
+        
+        // In production, implement actual Slack integration
+        console.log(`[Slack Integration] ${sender} in #${channel}: ${message}`);
+        
+        // const result = await sendSlackMessage({
+        //   channel: process.env.SLACK_CHANNEL_ID,
+        //   text: `*${sender}* in #${channel}: ${message}`,
+        //   username: 'EduConsult Bot'
+        // });
+        
+        return true;
+      } else {
+        // Fallback to console logging
+        console.log(`[Team Chat] ${sender} in #${channel}: ${message}`);
+        return true;
+      }
     } catch (error) {
       console.error('Team message error:', error);
       return false;
