@@ -206,7 +206,7 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
 export const commentsRelations = relations(comments, ({ one, many }) => ({
   author: one(users, { fields: [comments.authorId], references: [users.id] }),
   parent: one(comments, { fields: [comments.parentId], references: [comments.id] }),
-  replies: many(comments),
+  replies: many(comments, { relationName: "parent_child" }),
 }));
 
 // Insert schemas

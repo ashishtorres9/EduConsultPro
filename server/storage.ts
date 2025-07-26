@@ -75,11 +75,11 @@ export interface IStorage {
   createComment(comment: InsertComment): Promise<Comment>;
 
   // Session store
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 }
 
 export class DatabaseStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 
   constructor() {
     this.sessionStore = new PostgresSessionStore({ 
@@ -141,12 +141,26 @@ export class DatabaseStorage implements IStorage {
   // Project methods
   async getProjects(userId?: string): Promise<Project[]> {
     if (userId) {
-      return await db
-        .select()
+      const result = await db
+        .select({
+          id: projects.id,
+          name: projects.name,
+          description: projects.description,
+          clientId: projects.clientId,
+          status: projects.status,
+          startDate: projects.startDate,
+          endDate: projects.endDate,
+          estimatedHours: projects.estimatedHours,
+          actualHours: projects.actualHours,
+          budget: projects.budget,
+          createdAt: projects.createdAt,
+          updatedAt: projects.updatedAt,
+        })
         .from(projects)
         .innerJoin(projectTeamMembers, eq(projects.id, projectTeamMembers.projectId))
         .where(eq(projectTeamMembers.userId, userId))
         .orderBy(desc(projects.createdAt));
+      return result;
     }
     return await db.select().from(projects).orderBy(desc(projects.createdAt));
   }
@@ -269,10 +283,11 @@ export class DatabaseStorage implements IStorage {
 
   // Knowledge base methods
   async getKnowledgeArticles(searchTerm?: string, tags?: string[]): Promise<KnowledgeArticle[]> {
-    let query = db.select().from(knowledgeArticles).where(eq(knowledgeArticles.isPublished, true));
+    let baseQuery = db.select().from(knowledgeArticles);
+    let conditions = [eq(knowledgeArticles.isPublished, true)];
     
     if (searchTerm) {
-      query = query.where(
+      conditions.push(
         or(
           ilike(knowledgeArticles.title, `%${searchTerm}%`),
           ilike(knowledgeArticles.content, `%${searchTerm}%`)
@@ -280,7 +295,9 @@ export class DatabaseStorage implements IStorage {
       );
     }
     
-    return await query.orderBy(desc(knowledgeArticles.createdAt));
+    return await baseQuery
+      .where(and(...conditions))
+      .orderBy(desc(knowledgeArticles.createdAt));
   }
 
   async getKnowledgeArticle(id: string): Promise<KnowledgeArticle | undefined> {
