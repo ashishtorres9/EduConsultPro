@@ -17,6 +17,8 @@ Preferred communication style: Simple, everyday language.
 - **UI Components**: shadcn/ui component library built on Radix UI primitives
 - **State Management**: TanStack Query (React Query) for server state management
 - **Build Tool**: Vite for fast development and optimized builds
+- **Service Layer**: Dedicated API services for each domain (authService, clientService, projectService, reportService)
+- **Utilities**: Shared utilities for date formatting, constants, and helper functions
 
 ### Backend Architecture
 - **Framework**: Express.js with TypeScript
@@ -24,6 +26,9 @@ Preferred communication style: Simple, everyday language.
 - **Password Security**: Node.js crypto module with scrypt hashing and salt
 - **Session Management**: Express sessions with PostgreSQL store
 - **API Design**: RESTful endpoints with proper error handling
+- **Controllers**: Separated business logic into domain-specific controllers
+- **Middleware**: Custom authentication and authorization middleware
+- **Storage Layer**: Centralized data access through storage abstraction layer
 
 ### Database Architecture
 - **Database**: PostgreSQL via Neon serverless
@@ -124,4 +129,37 @@ Preferred communication style: Simple, everyday language.
 - Database URL configuration via environment variables
 - Automated schema synchronization with `db:push` command
 
-The application follows a monorepo structure with shared types between frontend and backend, ensuring type safety across the entire stack. The authentication system is session-based rather than JWT-based, providing better security for the web application use case. The UI is built with a consistent design system using CSS custom properties for theming.
+## Project Structure
+
+The application follows a well-organized monorepo structure with clear separation of concerns:
+
+### Frontend Structure (`/client`)
+```
+client/
+├── src/
+│   ├── components/          # Reusable UI components (shadcn/ui based)
+│   ├── pages/              # Page-level components (Dashboard, Clients, Projects, etc.)
+│   ├── services/           # API service layer (authService, clientService, etc.)
+│   ├── hooks/              # Custom React hooks (useAuth, useToast, etc.)
+│   ├── lib/                # Core utilities (queryClient, utils)
+│   └── utils/              # Helper functions (formatDate, constants)
+```
+
+### Backend Structure (`/server`)
+```
+server/
+├── controllers/            # Business logic controllers
+├── middleware/            # Authentication and authorization middleware
+├── routes.ts             # API route definitions
+├── storage.ts            # Data access layer
+├── auth.ts              # Authentication setup
+└── db.ts                # Database connection
+```
+
+### Shared Structure (`/shared`)
+```
+shared/
+└── schema.ts            # Database schema and TypeScript types
+```
+
+The application ensures type safety across the entire stack with shared types between frontend and backend. The authentication system is session-based rather than JWT-based, providing better security for the web application use case. The UI is built with a consistent design system using CSS custom properties for theming.

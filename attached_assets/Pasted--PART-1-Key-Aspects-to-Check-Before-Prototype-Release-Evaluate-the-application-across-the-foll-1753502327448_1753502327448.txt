@@ -1,0 +1,139 @@
+## ✅ PART 1: Key Aspects to Check Before Prototype Release
+
+Evaluate the application across the following **10 critical dimensions**:
+
+### 1. **Functional Completeness**
+- Are all core features implemented?  
+  ✔️ User authentication (login/signup)  
+  ✔️ Client & project management  
+  ✔️ Task tracking and time logging  
+  ✔️ Data upload and visualization (charts)  
+  ✔️ Report generation (PDF)  
+  ✔️ Client portal view  
+  ✔️ Knowledge base (CRUD for articles)  
+- Do all user roles (Admin, Consultant, Client) have appropriate access?
+
+### 2. **Code Structure & Organization**
+- Is the folder structure clean and modular?
+- Are components, services, and controllers separated by concern?
+- Are naming conventions consistent (e.g., PascalCase for components, camelCase for functions)?
+- Are there any duplicate or unused files?
+
+### 3. **Frontend Validation**
+- Does the UI render without errors?
+- Is routing (React Router) working correctly?
+- Are forms validated (e.g., required fields, email format)?
+- Is responsive design ensured (mobile/tablet/desktop)?
+- Are loading states and error messages handled?
+
+### 4. **Backend API Integrity**
+- Are all REST endpoints defined (GET, POST, PUT, DELETE)?
+- Are routes protected with authentication middleware?
+- Do APIs return consistent JSON format?  
+  Example: `{ success: true, data: {}, message: "" }`
+- Are error cases handled (e.g., 404, 500, validation failures)?
+
+### 5. **Data Flow & State Management**
+- Is data passed correctly from backend → frontend?
+- Are API calls using async/await or Promises properly?
+- Is frontend state (e.g., user login, project list) managed cleanly (useState/useReducer)?
+- Are API responses cached or re-fetched appropriately?
+
+### 6. **Security Best Practices**
+- Is password hashing implemented (e.g., bcrypt)?
+- Are JWT tokens securely stored (httpOnly cookies or memory, not localStorage)?
+- Is input sanitized to prevent XSS and SQL injection?
+- Are role-based access controls (RBAC) enforced on both frontend and backend?
+- Are environment variables used for secrets (e.g., JWT_SECRET)?
+
+### 7. **Error Handling & Logging**
+- Are try-catch blocks used in async functions?
+- Are API errors caught and returned gracefully?
+- Are console.log() statements removed or replaced with proper logging?
+- Are user-facing errors clear and non-technical?
+
+### 8. **Performance & Optimization**
+- Are large data sets paginated or chunked?
+- Are charts rendered efficiently (avoid re-renders)?
+- Are unnecessary re-renders minimized (React.memo, useMemo)?
+- Are file uploads limited in size/type?
+
+### 9. **Testing & Debugging**
+- Are there basic manual test cases documented?
+  Example: "As a consultant, I can log in, create a project, add a task, and generate a report."
+- Do all API endpoints work when tested via Replit preview or curl?
+- Are there any console errors or network 404s?
+
+### 10. **Prototype Readiness & UX**
+- Is there a clear onboarding flow?
+- Is the UI intuitive and professional?
+- Are placeholder texts replaced with real content?
+- Is there a README with instructions to run the app?
+
+---
+
+## 🔍 PART 2: Code Scrutiny Protocol (Step-by-Step Review)
+
+Perform a **line-by-line code quality audit** using the following checklist:
+
+### 🔎 For Backend Files (Node.js/Express)
+- [ ] All routes have authentication middleware where needed
+- [ ] Controllers use try-catch or async error handlers
+- [ ] Database queries are parameterized (no SQL injection risk)
+- [ ] Passwords are hashed before storage
+- [ ] JWT generation includes expiry and secure signing
+- [ ] File upload paths are sanitized
+- [ ] No hardcoded credentials or secrets in code
+
+### 🔎 For Frontend Files (React)
+- [ ] All API calls are in try-catch or .catch()
+- [ ] useEffect dependencies are correctly specified
+- [ ] Forms prevent default submission
+- [ ] useState is used correctly (no direct state mutation)
+- [ ] Axios/fetch errors are caught and displayed
+- [ ] Components are reusable and not overly large
+
+### 🔎 For Both
+- [ ] No commented-out code
+- [ ] No console.log() in production-ready files
+- [ ] All dependencies are in package.json
+- [ ] .gitignore includes node_modules, .env, etc.
+
+---
+
+## 🛠️ PART 3: Actionable Output Required
+
+After your review, provide:
+
+1. **Summary Report**:
+   - ✅ Features working
+   - ❌ Missing or broken features
+   - ⚠️ Security or performance risks
+
+2. **List of Critical Issues** (with file + line reference if possible):
+   - Example: "In server/controllers/authController.js: Password is not hashed before saving."
+
+3. **Suggested Fixes**:
+   - Provide corrected code snippets for each major issue.
+
+4. **Refactored Code** (if needed):
+   - Rewrite problematic functions with best practices.
+
+5. **Test Instructions**:
+   - Step-by-step guide to verify the app works end-to-end:
+     1. Register a new user (role: Consultant)
+     2. Log in and create a client
+     3. Create a project and add a task
+     4. Upload a CSV file and view a chart
+     5. Generate a PDF report
+     6. Log in as client and view report
+
+6. **Final Verdict**:
+   - [ ] Ready for prototype demo
+   - [ ] Needs fixes (list them)
+   - [ ] Not ready — major overhaul required
+
+---
+
+📌 **Begin the review now.**  
+Start by analyzing the backend server.js, auth routes, and React App.js to assess overall structure and security posture.
