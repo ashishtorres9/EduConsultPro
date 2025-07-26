@@ -8,8 +8,8 @@ import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
-import Clients from "@/pages/clients";
-import Projects from "@/pages/projects";
+import Students from "@/pages/clients";
+import Programs from "@/pages/projects";
 import Analytics from "@/pages/analytics";
 import Reports from "@/pages/reports";
 import KnowledgeBase from "@/pages/knowledge-base";
@@ -19,8 +19,8 @@ function Router() {
   return (
     <Switch>
       <ProtectedRoute path="/" component={Dashboard} />
-      <ProtectedRoute path="/clients" component={Clients} />
-      <ProtectedRoute path="/projects" component={Projects} />
+      <ProtectedRoute path="/clients" component={Students} />
+      <ProtectedRoute path="/projects" component={Programs} />
       <ProtectedRoute path="/time-tracking" component={TimeTracking} />
       <ProtectedRoute path="/analytics" component={Analytics} />
       <ProtectedRoute path="/reports" component={Reports} />

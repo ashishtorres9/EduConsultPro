@@ -2,8 +2,8 @@ import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { 
-  BarChart3, Home, Users, FolderOpen, Clock, 
-  BarChart, FileText, BookOpen, Settings, LogOut 
+  GraduationCap, Home, Users, BookOpen, Clock, 
+  BarChart, FileText, Library, Settings, LogOut 
 } from "lucide-react";
 
 interface SidebarProps {
@@ -17,12 +17,12 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
   const navigation = [
     { name: "Dashboard", href: "/", icon: Home },
-    { name: "Clients", href: "/clients", icon: Users },
-    { name: "Projects", href: "/projects", icon: FolderOpen },
+    { name: "Students", href: "/clients", icon: Users },
+    { name: "Programs", href: "/projects", icon: BookOpen },
     { name: "Time Tracking", href: "/time-tracking", icon: Clock },
     { name: "Analytics", href: "/analytics", icon: BarChart },
     { name: "Reports", href: "/reports", icon: FileText },
-    { name: "Knowledge Base", href: "/knowledge-base", icon: BookOpen },
+    { name: "Knowledge Base", href: "/knowledge-base", icon: Library },
   ];
 
   const handleLogout = () => {
@@ -35,10 +35,10 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
     )}>
       <div className="flex items-center px-6 py-4 border-b border-gray-200">
-        <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-          <BarChart3 className="h-6 w-6 text-white" />
+        <div className="w-10 h-10 bg-emerald-600 rounded-lg flex items-center justify-center">
+          <GraduationCap className="h-6 w-6 text-white" />
         </div>
-        <span className="ml-3 text-xl font-bold text-gray-900">ConsultPro</span>
+        <span className="ml-3 text-xl font-bold text-gray-900">EduConsult Pro</span>
       </div>
       
       <nav className="mt-6">
@@ -50,8 +50,8 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                 <div className={cn(
                   "flex items-center px-3 py-3 rounded-lg font-medium transition-colors mt-1",
                   isActive 
-                    ? "text-primary bg-primary/10" 
-                    : "text-gray-600 hover:text-primary hover:bg-gray-100"
+                    ? "text-emerald-600 bg-emerald-50" 
+                    : "text-gray-600 hover:text-emerald-600 hover:bg-gray-100"
                 )}>
                   <item.icon className="w-5 h-5" />
                   <span className="ml-3">{item.name}</span>
@@ -62,14 +62,14 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         </div>
         
         <div className="border-t border-gray-200 mt-6 pt-6 px-3">
-          <button className="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors w-full">
+          <button className="flex items-center px-3 py-3 text-gray-600 hover:text-emerald-600 hover:bg-gray-100 rounded-lg transition-colors w-full">
             <Settings className="w-5 h-5" />
             <span className="ml-3">Settings</span>
           </button>
           
           <button 
             onClick={handleLogout}
-            className="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg mt-1 transition-colors w-full"
+            className="flex items-center px-3 py-3 text-gray-600 hover:text-emerald-600 hover:bg-gray-100 rounded-lg mt-1 transition-colors w-full"
           >
             <LogOut className="w-5 h-5" />
             <span className="ml-3">Logout</span>

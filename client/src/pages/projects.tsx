@@ -9,13 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, FolderOpen, Calendar, Users as UsersIcon } from "lucide-react";
+import { Plus, BookOpen, Calendar, Users as UsersIcon, GraduationCap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
-export default function Projects() {
+export default function Programs() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [projectData, setProjectData] = useState({
+  const [programData, setProgramData] = useState({
     name: "",
     description: "",
     clientId: "",
@@ -26,15 +26,15 @@ export default function Projects() {
 
   const { toast } = useToast();
 
-  const { data: projects, isLoading: projectsLoading } = useQuery({
+  const { data: programs, isLoading: programsLoading } = useQuery({
     queryKey: ["/api/projects"],
   });
 
-  const { data: clients } = useQuery({
+  const { data: students } = useQuery({
     queryKey: ["/api/clients"],
   });
 
-  const createProjectMutation = useMutation({
+  const createProgramMutation = useMutation({
     mutationFn: async (data: any) => {
       const res = await apiRequest("POST", "/api/projects", data);
       return res.json();
@@ -42,7 +42,7 @@ export default function Projects() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
       setIsDialogOpen(false);
-      setProjectData({
+      setProgramData({
         name: "",
         description: "",
         clientId: "",
@@ -51,14 +51,14 @@ export default function Projects() {
         status: "not_started",
       });
       toast({
-        title: "Project created",
-        description: "New project has been added successfully.",
+        title: "Program created",
+        description: "New academic program has been added successfully.",
       });
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to create project. Please try again.",
+        description: "Failed to create program. Please try again.",
         variant: "destructive",
       });
     },

@@ -7,13 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Users, Mail, Phone, Building } from "lucide-react";
+import { Plus, Users, Mail, Phone, Building, GraduationCap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
-export default function Clients() {
+export default function Students() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [clientData, setClientData] = useState({
+  const [studentData, setStudentData] = useState({
     name: "",
     company: "",
     email: "",
@@ -23,11 +23,11 @@ export default function Clients() {
 
   const { toast } = useToast();
 
-  const { data: clients, isLoading } = useQuery({
+  const { data: students, isLoading } = useQuery({
     queryKey: ["/api/clients"],
   });
 
-  const createClientMutation = useMutation({
+  const createStudentMutation = useMutation({
     mutationFn: async (data: any) => {
       const res = await apiRequest("POST", "/api/clients", data);
       return res.json();
@@ -35,7 +35,7 @@ export default function Clients() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
       setIsDialogOpen(false);
-      setClientData({
+      setStudentData({
         name: "",
         company: "",
         email: "",
@@ -43,14 +43,14 @@ export default function Clients() {
         address: "",
       });
       toast({
-        title: "Client created",
-        description: "New client has been added successfully.",
+        title: "Student added",
+        description: "New student has been added successfully.",
       });
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to create client. Please try again.",
+        description: "Failed to add student. Please try again.",
         variant: "destructive",
       });
     },
@@ -58,12 +58,12 @@ export default function Clients() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createClientMutation.mutate(clientData);
+    createStudentMutation.mutate(studentData);
   };
 
   if (isLoading) {
     return (
-      <MainLayout title="Clients">
+      <MainLayout title="Students">
         <div className="space-y-6">
           <Card>
             <CardContent className="p-6">
@@ -79,44 +79,49 @@ export default function Clients() {
   }
 
   return (
-    <MainLayout title="Clients">
+    <MainLayout title="Students">
       <div className="space-y-6">
         {/* Header */}
         <div className="flex justify-between items-center">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900">Client Management</h2>
-            <p className="text-gray-600">Manage your clients and their information</p>
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
+              <GraduationCap className="h-6 w-6 text-emerald-600" />
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">Student Management</h2>
+              <p className="text-gray-600">Manage your students and their academic journey</p>
+            </div>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-primary hover:bg-primary-dark">
+              <Button className="bg-emerald-600 hover:bg-emerald-700">
                 <Plus className="w-4 h-4 mr-2" />
-                Add Client
+                Add Student
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add New Client</DialogTitle>
+                <DialogTitle>Add New Student</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <Label htmlFor="name">Client Name</Label>
+                  <Label htmlFor="name">Student Name</Label>
                   <Input
                     id="name"
-                    value={clientData.name}
-                    onChange={(e) => setClientData(prev => ({ ...prev, name: e.target.value }))}
-                    placeholder="John Doe"
+                    value={studentData.name}
+                    onChange={(e) => setStudentData(prev => ({ ...prev, name: e.target.value }))}
+                    placeholder="Sarah Johnson"
                     required
                   />
                 </div>
                 
                 <div>
-                  <Label htmlFor="company">Company</Label>
+                  <Label htmlFor="company">School/Institution</Label>
                   <Input
                     id="company"
-                    value={clientData.company}
-                    onChange={(e) => setClientData(prev => ({ ...prev, company: e.target.value }))}
-                    placeholder="TechCorp Inc."
+                    value={studentData.company}
+                    onChange={(e) => setStudentData(prev => ({ ...prev, company: e.target.value }))}
+                    placeholder="Lincoln High School"
                     required
                   />
                 </div>
@@ -126,9 +131,9 @@ export default function Clients() {
                   <Input
                     id="email"
                     type="email"
-                    value={clientData.email}
-                    onChange={(e) => setClientData(prev => ({ ...prev, email: e.target.value }))}
-                    placeholder="john@techcorp.com"
+                    value={studentData.email}
+                    onChange={(e) => setStudentData(prev => ({ ...prev, email: e.target.value }))}
+                    placeholder="sarah.johnson@email.com"
                     required
                   />
                 </div>
@@ -137,8 +142,8 @@ export default function Clients() {
                   <Label htmlFor="phone">Phone</Label>
                   <Input
                     id="phone"
-                    value={clientData.phone}
-                    onChange={(e) => setClientData(prev => ({ ...prev, phone: e.target.value }))}
+                    value={studentData.phone}
+                    onChange={(e) => setStudentData(prev => ({ ...prev, phone: e.target.value }))}
                     placeholder="+1 (555) 123-4567"
                   />
                 </div>
@@ -147,9 +152,9 @@ export default function Clients() {
                   <Label htmlFor="address">Address</Label>
                   <Input
                     id="address"
-                    value={clientData.address}
-                    onChange={(e) => setClientData(prev => ({ ...prev, address: e.target.value }))}
-                    placeholder="123 Business St, City, State"
+                    value={studentData.address}
+                    onChange={(e) => setStudentData(prev => ({ ...prev, address: e.target.value }))}
+                    placeholder="123 Main St, City, State"
                   />
                 </div>
                 
@@ -157,8 +162,8 @@ export default function Clients() {
                   <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={createClientMutation.isPending}>
-                    {createClientMutation.isPending ? "Creating..." : "Create Client"}
+                  <Button type="submit" disabled={createStudentMutation.isPending} className="bg-emerald-600 hover:bg-emerald-700">
+                    {createStudentMutation.isPending ? "Adding..." : "Add Student"}
                   </Button>
                 </div>
               </form>
@@ -166,58 +171,58 @@ export default function Clients() {
           </Dialog>
         </div>
 
-        {/* Clients Table */}
+        {/* Students Table */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
-              <Users className="w-5 h-5 mr-2" />
-              Clients ({clients?.length || 0})
+              <GraduationCap className="w-5 h-5 mr-2 text-emerald-600" />
+              Students ({students?.length || 0})
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {!clients || clients.length === 0 ? (
+            {!students || students.length === 0 ? (
               <div className="text-center py-12">
-                <Users className="mx-auto h-12 w-12 text-gray-400" />
-                <h3 className="mt-2 text-sm font-medium text-gray-900">No clients</h3>
-                <p className="mt-1 text-sm text-gray-500">Get started by adding your first client.</p>
+                <GraduationCap className="mx-auto h-12 w-12 text-gray-400" />
+                <h3 className="mt-2 text-sm font-medium text-gray-900">No students</h3>
+                <p className="mt-1 text-sm text-gray-500">Get started by adding your first student.</p>
               </div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
-                    <TableHead>Company</TableHead>
+                    <TableHead>School/Institution</TableHead>
                     <TableHead>Contact</TableHead>
-                    <TableHead>Added</TableHead>
+                    <TableHead>Enrolled</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {clients.map((client: any) => (
-                    <TableRow key={client.id}>
-                      <TableCell className="font-medium">{client.name}</TableCell>
+                  {students.map((student: any) => (
+                    <TableRow key={student.id}>
+                      <TableCell className="font-medium">{student.name}</TableCell>
                       <TableCell>
                         <div className="flex items-center">
                           <Building className="w-4 h-4 mr-2 text-gray-400" />
-                          {client.company}
+                          {student.company}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="space-y-1">
                           <div className="flex items-center text-sm">
                             <Mail className="w-4 h-4 mr-2 text-gray-400" />
-                            {client.email}
+                            {student.email}
                           </div>
-                          {client.phone && (
+                          {student.phone && (
                             <div className="flex items-center text-sm text-gray-500">
                               <Phone className="w-4 h-4 mr-2 text-gray-400" />
-                              {client.phone}
+                              {student.phone}
                             </div>
                           )}
                         </div>
                       </TableCell>
                       <TableCell className="text-gray-500">
-                        {new Date(client.createdAt).toLocaleDateString()}
+                        {new Date(student.createdAt).toLocaleDateString()}
                       </TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="sm">

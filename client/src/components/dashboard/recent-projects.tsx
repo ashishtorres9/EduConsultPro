@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Briefcase } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { Link } from "wouter";
 
-export function RecentProjects() {
+export function RecentPrograms() {
   const { data: projects, isLoading } = useQuery({
     queryKey: ["/api/projects"],
   });
@@ -35,7 +35,7 @@ export function RecentProjects() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Recent Projects</CardTitle>
+          <CardTitle>Recent Programs</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -51,46 +51,46 @@ export function RecentProjects() {
     );
   }
 
-  const recentProjects = projects?.slice(0, 3) || [];
+  const recentPrograms = projects?.slice(0, 3) || [];
 
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>Recent Projects</CardTitle>
+          <CardTitle>Recent Programs</CardTitle>
           <Link href="/projects">
-            <Button variant="ghost" size="sm" className="text-primary hover:text-primary-dark">
+            <Button variant="ghost" size="sm" className="text-emerald-600 hover:text-emerald-700">
               View All
             </Button>
           </Link>
         </div>
       </CardHeader>
       <CardContent>
-        {recentProjects.length === 0 ? (
+        {recentPrograms.length === 0 ? (
           <div className="text-center py-8">
-            <Briefcase className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900">No projects</h3>
-            <p className="mt-1 text-sm text-gray-500">Get started by creating a new project.</p>
+            <BookOpen className="mx-auto h-12 w-12 text-gray-400" />
+            <h3 className="mt-2 text-sm font-medium text-gray-900">No programs</h3>
+            <p className="mt-1 text-sm text-gray-500">Get started by creating a new academic program.</p>
           </div>
         ) : (
           <div className="space-y-4">
-            {recentProjects.map((project: any) => (
-              <div key={project.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+            {recentPrograms.map((program: any) => (
+              <div key={program.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                    <Briefcase className="h-5 w-5 text-primary" />
+                  <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
+                    <BookOpen className="h-5 w-5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="font-medium text-gray-900">{project.name}</p>
-                    <p className="text-sm text-gray-600">Project ID: {project.id.slice(0, 8)}</p>
+                    <p className="font-medium text-gray-900">{program.name}</p>
+                    <p className="text-sm text-gray-600">Program ID: {program.id.slice(0, 8)}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <Badge className={getStatusColor(project.status)}>
-                    {formatStatus(project.status)}
+                  <Badge className={getStatusColor(program.status)}>
+                    {formatStatus(program.status)}
                   </Badge>
                   <p className="text-sm text-gray-600 mt-1">
-                    {project.endDate ? `Due: ${new Date(project.endDate).toLocaleDateString()}` : "No due date"}
+                    {program.endDate ? `Due: ${new Date(program.endDate).toLocaleDateString()}` : "No due date"}
                   </p>
                 </div>
               </div>

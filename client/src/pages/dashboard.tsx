@@ -1,6 +1,6 @@
 import { MainLayout } from "@/components/layout/main-layout";
 import { StatsCards } from "@/components/dashboard/stats-cards";
-import { RecentProjects } from "@/components/dashboard/recent-projects";
+import { RecentPrograms } from "@/components/dashboard/recent-projects";
 import { TimeTrackingWidget } from "@/components/dashboard/time-tracking-widget";
 import { UpcomingTasks } from "@/components/dashboard/upcoming-tasks";
 import { NotificationsFeed } from "@/components/dashboard/notifications-feed";
@@ -11,7 +11,7 @@ export default function Dashboard() {
       <StatsCards />
       
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-        <RecentProjects />
+        <RecentPrograms />
         <TimeTrackingWidget />
       </div>
 

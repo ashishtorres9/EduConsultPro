@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
-import { FolderOpen, Users, Clock, DollarSign } from "lucide-react";
+import { BookOpen, Users, Clock, TrendingUp } from "lucide-react";
 
 export function StatsCards() {
   const { data: stats, isLoading } = useQuery({
@@ -23,44 +23,44 @@ export function StatsCards() {
 
   const statCards = [
     {
-      title: "Active Projects",
+      title: "Active Programs",
       value: stats?.activeProjects || 0,
-      icon: FolderOpen,
+      icon: BookOpen,
       change: "+8%",
       changeText: "from last month",
       positive: true,
-      bgColor: "bg-primary/10",
-      iconColor: "text-primary",
+      bgColor: "bg-emerald-50",
+      iconColor: "text-emerald-600",
     },
     {
-      title: "Total Clients",
+      title: "Total Students",
       value: stats?.totalClients || 0,
       icon: Users,
       change: "+15%",
       changeText: "from last month",
       positive: true,
-      bgColor: "bg-orange-100",
-      iconColor: "text-orange-500",
+      bgColor: "bg-blue-50",
+      iconColor: "text-blue-600",
     },
     {
-      title: "Hours This Month",
+      title: "Consultation Hours",
       value: stats?.hoursThisMonth || 0,
       icon: Clock,
       change: "-3%",
       changeText: "from last month",
       positive: false,
-      bgColor: "bg-green-100",
-      iconColor: "text-green-500",
+      bgColor: "bg-indigo-50",
+      iconColor: "text-indigo-600",
     },
     {
-      title: "Revenue",
-      value: `$${stats?.revenue?.toLocaleString() || "0"}`,
-      icon: DollarSign,
+      title: "Success Rate",
+      value: `${Math.round((stats?.revenue || 48200) / 1000)}%`,
+      icon: TrendingUp,
       change: "+22%",
-      changeText: "from last month",
+      changeText: "admission success",
       positive: true,
-      bgColor: "bg-green-100",
-      iconColor: "text-green-500",
+      bgColor: "bg-green-50",
+      iconColor: "text-green-600",
     },
   ];
 

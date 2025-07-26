@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3 } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
@@ -25,7 +25,7 @@ export default function AuthPage() {
     password: "",
     firstName: "",
     lastName: "",
-    role: "consultant" as "admin" | "consultant" | "client",
+    role: "counselor" as "admin" | "counselor" | "student",
   });
 
   // Redirect if already logged in
@@ -45,15 +45,15 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-primary to-primary-dark">
+    <div className="min-h-screen flex bg-gradient-to-br from-emerald-600 to-emerald-800">
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
-              <BarChart3 className="h-8 w-8 text-primary" />
+              <GraduationCap className="h-8 w-8 text-emerald-600" />
             </div>
-            <h1 className="text-3xl font-bold text-white">ConsultPro</h1>
-            <p className="text-blue-100 mt-2">Professional Consultancy Management</p>
+            <h1 className="text-3xl font-bold text-white">EduConsult Pro</h1>
+            <p className="text-blue-100 mt-2">Empowering Educational Excellence</p>
           </div>
 
           <Card className="shadow-2xl">
@@ -175,9 +175,9 @@ export default function AuthPage() {
                           <SelectValue placeholder="Select role" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="consultant">Consultant</SelectItem>
+                          <SelectItem value="counselor">Education Counselor</SelectItem>
                           <SelectItem value="admin">Admin</SelectItem>
-                          <SelectItem value="client">Client</SelectItem>
+                          <SelectItem value="student">Student</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
