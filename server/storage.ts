@@ -1,6 +1,7 @@
 import { 
   users, clients, projects, tasks, timeEntries, reports, 
   knowledgeArticles, notifications, comments, projectTeamMembers,
+  students, universities,
   type User, type InsertUser, type Client, type InsertClient,
   type Project, type InsertProject, type Task, type InsertTask,
   type TimeEntry, type InsertTimeEntry, type Report, type InsertReport,
@@ -9,6 +10,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or } from "drizzle-orm";
+import crypto from "crypto";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
@@ -345,6 +347,53 @@ export class DatabaseStorage implements IStorage {
   async createComment(insertComment: InsertComment): Promise<Comment> {
     const [comment] = await db.insert(comments).values(insertComment).returning() as Comment[];
     return comment;
+  }
+  // Nepal Education Consultancy specific methods
+  async getStudents(): Promise<any[]> {
+    try {
+      return await db.select().from(students);
+    } catch (error) {
+      console.error("Error fetching students:", error);
+      return [];
+    }
+  }
+
+  async createStudent(studentData: any): Promise<any> {
+    try {
+      const [newStudent] = await db.insert(students).values({
+        ...studentData,
+        id: crypto.randomUUID(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }).returning();
+      return newStudent;
+    } catch (error) {
+      console.error("Error creating student:", error);
+      throw error;
+    }
+  }
+
+  async getUniversities(): Promise<any[]> {
+    try {
+      return await db.select().from(universities);
+    } catch (error) {
+      console.error("Error fetching universities:", error);
+      return [];
+    }
+  }
+
+  async createUniversity(universityData: any): Promise<any> {
+    try {
+      const [newUniversity] = await db.insert(universities).values({
+        ...universityData,
+        id: crypto.randomUUID(),
+        createdAt: new Date(),
+      }).returning();
+      return newUniversity;
+    } catch (error) {
+      console.error("Error creating university:", error);
+      throw error;
+    }
   }
 }
 
