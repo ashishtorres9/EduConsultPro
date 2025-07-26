@@ -1,0 +1,127 @@
+# Consultancy Management Application
+
+## Overview
+
+This is a full-stack consultancy management application built with React, TypeScript, Express.js, and PostgreSQL. The application helps consulting firms manage clients, projects, time tracking, data analysis, reporting, and knowledge management. It features a modern, responsive design using shadcn/ui components and provides role-based access control for admins, consultants, and clients.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for client-side routing
+- **Styling**: Tailwind CSS with custom design system variables
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **State Management**: TanStack Query (React Query) for server state management
+- **Build Tool**: Vite for fast development and optimized builds
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Authentication**: Passport.js with local strategy using session-based auth
+- **Password Security**: Node.js crypto module with scrypt hashing and salt
+- **Session Management**: Express sessions with PostgreSQL store
+- **API Design**: RESTful endpoints with proper error handling
+
+### Database Architecture
+- **Database**: PostgreSQL via Neon serverless
+- **ORM**: Drizzle ORM with TypeScript-first approach
+- **Schema Management**: Drizzle Kit for migrations and schema management
+- **Connection**: Connection pooling with @neondatabase/serverless
+
+## Key Components
+
+### Authentication System
+- Session-based authentication with secure password hashing
+- Role-based access control (admin, consultant, client)
+- Protected routes on both frontend and backend
+- User registration and login with form validation
+
+### Client Management
+- CRUD operations for client records
+- Client information includes name, company, contact details
+- Integration with project assignment system
+
+### Project Management
+- Project lifecycle management with status tracking
+- Client-project relationships
+- Team member assignment to projects
+- Project metrics and progress tracking
+
+### Time Tracking
+- Time entry logging with project/task association
+- Real-time timer functionality
+- Billable hours tracking
+- Weekly/monthly timesheet views
+
+### Data Analytics
+- File upload support for CSV/Excel data
+- Data visualization components ready for charts
+- Analytics dashboard with KPIs
+
+### Reporting Engine
+- Report creation and management
+- PDF generation capabilities (planned)
+- Project-specific reporting
+
+### Knowledge Base
+- Article creation and management
+- Tagging system for content organization
+- Search functionality
+- Content versioning
+
+## Data Flow
+
+1. **Authentication Flow**: Users authenticate via Passport.js local strategy, sessions stored in PostgreSQL
+2. **API Communication**: Frontend uses TanStack Query for data fetching with custom API client
+3. **Database Operations**: Drizzle ORM handles all database interactions with type safety
+4. **State Management**: React Query manages server state with optimistic updates
+5. **Error Handling**: Centralized error handling on both client and server sides
+
+## External Dependencies
+
+### Frontend Dependencies
+- `@tanstack/react-query`: Server state management
+- `@radix-ui/*`: Headless UI components
+- `wouter`: Lightweight routing
+- `date-fns`: Date manipulation
+- `tailwindcss`: Utility-first CSS framework
+- `class-variance-authority`: Component variant management
+
+### Backend Dependencies
+- `express`: Web framework
+- `passport`: Authentication middleware
+- `drizzle-orm`: TypeScript ORM
+- `@neondatabase/serverless`: PostgreSQL driver
+- `connect-pg-simple`: PostgreSQL session store
+- `express-session`: Session management
+
+### Development Dependencies
+- `vite`: Build tool and dev server
+- `typescript`: Type checking
+- `tsx`: TypeScript execution
+- `esbuild`: Fast bundling for production
+
+## Deployment Strategy
+
+### Development
+- Vite dev server with HMR for frontend
+- tsx for running TypeScript server with hot reload
+- Environment variables for database connection
+- Replit-specific plugins for development environment
+
+### Production Build
+- Vite builds optimized frontend bundle to `dist/public`
+- esbuild bundles server code to `dist/index.js`
+- Static file serving from Express in production
+- Database migrations run via Drizzle Kit
+
+### Database Management
+- Schema defined in `shared/schema.ts` for type safety
+- Migrations stored in `./migrations` directory
+- Database URL configuration via environment variables
+- Automated schema synchronization with `db:push` command
+
+The application follows a monorepo structure with shared types between frontend and backend, ensuring type safety across the entire stack. The authentication system is session-based rather than JWT-based, providing better security for the web application use case. The UI is built with a consistent design system using CSS custom properties for theming.

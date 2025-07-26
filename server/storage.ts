@@ -1,0 +1,334 @@
+import { 
+  users, clients, projects, tasks, timeEntries, reports, 
+  knowledgeArticles, notifications, comments, projectTeamMembers,
+  type User, type InsertUser, type Client, type InsertClient,
+  type Project, type InsertProject, type Task, type InsertTask,
+  type TimeEntry, type InsertTimeEntry, type Report, type InsertReport,
+  type KnowledgeArticle, type InsertKnowledgeArticle,
+  type Notification, type InsertNotification, type Comment, type InsertComment
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, ilike, or } from "drizzle-orm";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { pool } from "./db";
+
+const PostgresSessionStore = connectPg(session);
+
+export interface IStorage {
+  // User methods
+  getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, user: Partial<InsertUser>): Promise<User>;
+
+  // Client methods
+  getClients(): Promise<Client[]>;
+  getClient(id: string): Promise<Client | undefined>;
+  createClient(client: InsertClient): Promise<Client>;
+  updateClient(id: string, client: Partial<InsertClient>): Promise<Client>;
+  deleteClient(id: string): Promise<void>;
+
+  // Project methods
+  getProjects(userId?: string): Promise<Project[]>;
+  getProject(id: string): Promise<Project | undefined>;
+  createProject(project: InsertProject): Promise<Project>;
+  updateProject(id: string, project: Partial<InsertProject>): Promise<Project>;
+  deleteProject(id: string): Promise<void>;
+  getProjectsByClient(clientId: string): Promise<Project[]>;
+
+  // Task methods
+  getTasks(projectId?: string, userId?: string): Promise<Task[]>;
+  getTask(id: string): Promise<Task | undefined>;
+  createTask(task: InsertTask): Promise<Task>;
+  updateTask(id: string, task: Partial<InsertTask>): Promise<Task>;
+  deleteTask(id: string): Promise<void>;
+
+  // Time entry methods
+  getTimeEntries(userId?: string, projectId?: string): Promise<TimeEntry[]>;
+  createTimeEntry(timeEntry: InsertTimeEntry): Promise<TimeEntry>;
+  updateTimeEntry(id: string, timeEntry: Partial<InsertTimeEntry>): Promise<TimeEntry>;
+  deleteTimeEntry(id: string): Promise<void>;
+
+  // Report methods
+  getReports(projectId?: string): Promise<Report[]>;
+  getReport(id: string): Promise<Report | undefined>;
+  createReport(report: InsertReport): Promise<Report>;
+  updateReport(id: string, report: Partial<InsertReport>): Promise<Report>;
+  deleteReport(id: string): Promise<void>;
+
+  // Knowledge base methods
+  getKnowledgeArticles(searchTerm?: string, tags?: string[]): Promise<KnowledgeArticle[]>;
+  getKnowledgeArticle(id: string): Promise<KnowledgeArticle | undefined>;
+  createKnowledgeArticle(article: InsertKnowledgeArticle): Promise<KnowledgeArticle>;
+  updateKnowledgeArticle(id: string, article: Partial<InsertKnowledgeArticle>): Promise<KnowledgeArticle>;
+  deleteKnowledgeArticle(id: string): Promise<void>;
+
+  // Notification methods
+  getNotifications(userId: string): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(id: string): Promise<void>;
+
+  // Comment methods
+  getComments(entityType: string, entityId: string): Promise<Comment[]>;
+  createComment(comment: InsertComment): Promise<Comment>;
+
+  // Session store
+  sessionStore: session.SessionStore;
+}
+
+export class DatabaseStorage implements IStorage {
+  sessionStore: session.SessionStore;
+
+  constructor() {
+    this.sessionStore = new PostgresSessionStore({ 
+      pool, 
+      createTableIfMissing: true 
+    });
+  }
+
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async updateUser(id: string, updateUser: Partial<InsertUser>): Promise<User> {
+    const [user] = await db.update(users).set(updateUser).where(eq(users.id, id)).returning();
+    return user;
+  }
+
+  // Client methods
+  async getClients(): Promise<Client[]> {
+    return await db.select().from(clients).orderBy(desc(clients.createdAt));
+  }
+
+  async getClient(id: string): Promise<Client | undefined> {
+    const [client] = await db.select().from(clients).where(eq(clients.id, id));
+    return client || undefined;
+  }
+
+  async createClient(insertClient: InsertClient): Promise<Client> {
+    const [client] = await db.insert(clients).values(insertClient).returning();
+    return client;
+  }
+
+  async updateClient(id: string, updateClient: Partial<InsertClient>): Promise<Client> {
+    const [client] = await db.update(clients).set(updateClient).where(eq(clients.id, id)).returning();
+    return client;
+  }
+
+  async deleteClient(id: string): Promise<void> {
+    await db.delete(clients).where(eq(clients.id, id));
+  }
+
+  // Project methods
+  async getProjects(userId?: string): Promise<Project[]> {
+    if (userId) {
+      return await db
+        .select()
+        .from(projects)
+        .innerJoin(projectTeamMembers, eq(projects.id, projectTeamMembers.projectId))
+        .where(eq(projectTeamMembers.userId, userId))
+        .orderBy(desc(projects.createdAt));
+    }
+    return await db.select().from(projects).orderBy(desc(projects.createdAt));
+  }
+
+  async getProject(id: string): Promise<Project | undefined> {
+    const [project] = await db.select().from(projects).where(eq(projects.id, id));
+    return project || undefined;
+  }
+
+  async createProject(insertProject: InsertProject): Promise<Project> {
+    const [project] = await db.insert(projects).values(insertProject).returning();
+    return project;
+  }
+
+  async updateProject(id: string, updateProject: Partial<InsertProject>): Promise<Project> {
+    const [project] = await db.update(projects).set(updateProject).where(eq(projects.id, id)).returning();
+    return project;
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    await db.delete(projects).where(eq(projects.id, id));
+  }
+
+  async getProjectsByClient(clientId: string): Promise<Project[]> {
+    return await db.select().from(projects).where(eq(projects.clientId, clientId)).orderBy(desc(projects.createdAt));
+  }
+
+  // Task methods
+  async getTasks(projectId?: string, userId?: string): Promise<Task[]> {
+    let query = db.select().from(tasks);
+    
+    if (projectId && userId) {
+      query = query.where(and(eq(tasks.projectId, projectId), eq(tasks.assignedTo, userId)));
+    } else if (projectId) {
+      query = query.where(eq(tasks.projectId, projectId));
+    } else if (userId) {
+      query = query.where(eq(tasks.assignedTo, userId));
+    }
+    
+    return await query.orderBy(desc(tasks.createdAt));
+  }
+
+  async getTask(id: string): Promise<Task | undefined> {
+    const [task] = await db.select().from(tasks).where(eq(tasks.id, id));
+    return task || undefined;
+  }
+
+  async createTask(insertTask: InsertTask): Promise<Task> {
+    const [task] = await db.insert(tasks).values(insertTask).returning();
+    return task;
+  }
+
+  async updateTask(id: string, updateTask: Partial<InsertTask>): Promise<Task> {
+    const [task] = await db.update(tasks).set(updateTask).where(eq(tasks.id, id)).returning();
+    return task;
+  }
+
+  async deleteTask(id: string): Promise<void> {
+    await db.delete(tasks).where(eq(tasks.id, id));
+  }
+
+  // Time entry methods
+  async getTimeEntries(userId?: string, projectId?: string): Promise<TimeEntry[]> {
+    let query = db.select().from(timeEntries);
+    
+    if (userId && projectId) {
+      query = query.where(and(eq(timeEntries.userId, userId), eq(timeEntries.projectId, projectId)));
+    } else if (userId) {
+      query = query.where(eq(timeEntries.userId, userId));
+    } else if (projectId) {
+      query = query.where(eq(timeEntries.projectId, projectId));
+    }
+    
+    return await query.orderBy(desc(timeEntries.date));
+  }
+
+  async createTimeEntry(insertTimeEntry: InsertTimeEntry): Promise<TimeEntry> {
+    const [timeEntry] = await db.insert(timeEntries).values(insertTimeEntry).returning();
+    return timeEntry;
+  }
+
+  async updateTimeEntry(id: string, updateTimeEntry: Partial<InsertTimeEntry>): Promise<TimeEntry> {
+    const [timeEntry] = await db.update(timeEntries).set(updateTimeEntry).where(eq(timeEntries.id, id)).returning();
+    return timeEntry;
+  }
+
+  async deleteTimeEntry(id: string): Promise<void> {
+    await db.delete(timeEntries).where(eq(timeEntries.id, id));
+  }
+
+  // Report methods
+  async getReports(projectId?: string): Promise<Report[]> {
+    let query = db.select().from(reports);
+    
+    if (projectId) {
+      query = query.where(eq(reports.projectId, projectId));
+    }
+    
+    return await query.orderBy(desc(reports.createdAt));
+  }
+
+  async getReport(id: string): Promise<Report | undefined> {
+    const [report] = await db.select().from(reports).where(eq(reports.id, id));
+    return report || undefined;
+  }
+
+  async createReport(insertReport: InsertReport): Promise<Report> {
+    const [report] = await db.insert(reports).values(insertReport).returning();
+    return report;
+  }
+
+  async updateReport(id: string, updateReport: Partial<InsertReport>): Promise<Report> {
+    const [report] = await db.update(reports).set(updateReport).where(eq(reports.id, id)).returning();
+    return report;
+  }
+
+  async deleteReport(id: string): Promise<void> {
+    await db.delete(reports).where(eq(reports.id, id));
+  }
+
+  // Knowledge base methods
+  async getKnowledgeArticles(searchTerm?: string, tags?: string[]): Promise<KnowledgeArticle[]> {
+    let query = db.select().from(knowledgeArticles).where(eq(knowledgeArticles.isPublished, true));
+    
+    if (searchTerm) {
+      query = query.where(
+        or(
+          ilike(knowledgeArticles.title, `%${searchTerm}%`),
+          ilike(knowledgeArticles.content, `%${searchTerm}%`)
+        )
+      );
+    }
+    
+    return await query.orderBy(desc(knowledgeArticles.createdAt));
+  }
+
+  async getKnowledgeArticle(id: string): Promise<KnowledgeArticle | undefined> {
+    const [article] = await db.select().from(knowledgeArticles).where(eq(knowledgeArticles.id, id));
+    return article || undefined;
+  }
+
+  async createKnowledgeArticle(insertArticle: InsertKnowledgeArticle): Promise<KnowledgeArticle> {
+    const [article] = await db.insert(knowledgeArticles).values(insertArticle).returning();
+    return article;
+  }
+
+  async updateKnowledgeArticle(id: string, updateArticle: Partial<InsertKnowledgeArticle>): Promise<KnowledgeArticle> {
+    const [article] = await db.update(knowledgeArticles).set(updateArticle).where(eq(knowledgeArticles.id, id)).returning();
+    return article;
+  }
+
+  async deleteKnowledgeArticle(id: string): Promise<void> {
+    await db.delete(knowledgeArticles).where(eq(knowledgeArticles.id, id));
+  }
+
+  // Notification methods
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return await db.select().from(notifications).where(eq(notifications.userId, userId)).orderBy(desc(notifications.createdAt));
+  }
+
+  async createNotification(insertNotification: InsertNotification): Promise<Notification> {
+    const [notification] = await db.insert(notifications).values(insertNotification).returning();
+    return notification;
+  }
+
+  async markNotificationAsRead(id: string): Promise<void> {
+    await db.update(notifications).set({ isRead: true }).where(eq(notifications.id, id));
+  }
+
+  // Comment methods
+  async getComments(entityType: string, entityId: string): Promise<Comment[]> {
+    return await db
+      .select()
+      .from(comments)
+      .where(and(eq(comments.entityType, entityType), eq(comments.entityId, entityId)))
+      .orderBy(desc(comments.createdAt));
+  }
+
+  async createComment(insertComment: InsertComment): Promise<Comment> {
+    const [comment] = await db.insert(comments).values(insertComment).returning();
+    return comment;
+  }
+}
+
+export const storage = new DatabaseStorage();
