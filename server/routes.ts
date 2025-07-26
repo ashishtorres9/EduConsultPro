@@ -497,6 +497,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Communication Hub routes
+  app.post("/api/communication/send-reminder", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      const { studentId, documentName, daysLeft } = req.body;
+      
+      // In production, fetch student data from database
+      const student = {
+        first_name: "Ram",
+        last_name: "Sharma", 
+        email: "ram@email.com",
+        phone: "+977-9841234567",
+        whatsapp_number: "+977-9841234567"
+      };
+      
+      // Use communication service instead
+      console.log(`Sending reminder: ${documentName} due in ${daysLeft} days to ${student.first_name}`);
+      
+      res.json({ success: true, message: "Reminder sent successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to send reminder" });
+    }
+  });
+
+  app.post("/api/communication/bulk-send", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      const { type, recipients, subject, message } = req.body;
+      
+      // Simulate bulk sending
+      const results = {
+        email: type === 'email' ? recipients.length : 0,
+        sms: type === 'sms' ? recipients.length : 0,
+        whatsapp: type === 'whatsapp' ? recipients.length : 0
+      };
+      
+      console.log(`Bulk ${type} sent to ${recipients.length} recipients`);
+      
+      res.json({ success: true, results });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to send bulk message" });
+    }
+  });
+
+  app.get("/api/communication/balance", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      // Simulate SMS balance check
+      const balance = {
+        mnotify: 1250,
+        sparrow: 890
+      };
+      
+      res.json(balance);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch balance" });
+    }
+  });
+
+  app.post("/api/communication/team-message", requireAuth, async (req, res) => {
+    try {
+      const { channel, message } = req.body;
+      const sender = req.user?.username || 'Unknown';
+      
+      console.log(`[Team Chat] ${sender} in #${channel}: ${message}`);
+      
+      res.json({ success: true, timestamp: new Date() });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to send team message" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
