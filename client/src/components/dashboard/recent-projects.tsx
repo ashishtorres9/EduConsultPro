@@ -1,103 +1,117 @@
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Plus, ArrowRight, Clock } from "lucide-react";
 import { Link } from "wouter";
+import { cn } from "@/lib/utils";
 
 export function RecentPrograms() {
-  const { data: projects, isLoading } = useQuery({
+  const { data: recentPrograms, isLoading } = useQuery({
     queryKey: ["/api/projects"],
   });
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "in_progress":
-        return "bg-green-100 text-green-700";
-      case "review":
-        return "bg-orange-100 text-orange-700";
-      case "not_started":
-        return "bg-gray-100 text-gray-700";
+      case "active":
+        return "bg-green-100 text-green-800";
       case "completed":
-        return "bg-blue-100 text-blue-700";
+        return "bg-blue-100 text-blue-800";
+      case "on_hold":
+        return "bg-yellow-100 text-yellow-800";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-gray-100 text-gray-800";
     }
   };
 
   const formatStatus = (status: string) => {
-    return status.split("_").map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1)
-    ).join(" ");
+    return status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Programs</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="animate-pulse py-3 border-b border-gray-100">
-                <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-              </div>
+      <div className="cmst-card">
+        <div className="p-6">
+          <div className="animate-pulse space-y-4">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="h-16 bg-slate-200 rounded"></div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     );
   }
 
-  const recentPrograms = projects?.slice(0, 3) || [];
-
   return (
-    <Card>
-      <CardHeader>
+    <div className="cmst-card">
+      <div className="p-6 border-b border-slate-200">
         <div className="flex items-center justify-between">
-          <CardTitle>Recent Programs</CardTitle>
+          <div>
+            <h3 className="text-lg font-semibold text-slate-900">Recent Programs</h3>
+            <p className="text-sm text-slate-500 mt-1">Latest education programs</p>
+          </div>
           <Link href="/projects">
-            <Button variant="ghost" size="sm" className="text-emerald-600 hover:text-emerald-700">
-              View All
+            <Button size="sm" className="cmst-button-primary">
+              <Plus className="h-4 w-4 mr-2" />
+              New Program
             </Button>
           </Link>
         </div>
-      </CardHeader>
-      <CardContent>
-        {recentPrograms.length === 0 ? (
-          <div className="text-center py-8">
-            <BookOpen className="mx-auto h-12 w-12 text-gray-400" />
-            <h3 className="mt-2 text-sm font-medium text-gray-900">No programs</h3>
-            <p className="mt-1 text-sm text-gray-500">Get started by creating a new academic program.</p>
+      </div>
+
+      <div className="p-6">
+        {!recentPrograms || recentPrograms.length === 0 ? (
+          <div className="text-center py-12">
+            <BookOpen className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+            <h4 className="text-lg font-semibold text-slate-900 mb-2">No programs yet</h4>
+            <p className="text-slate-500 mb-4">Get started by creating a new academic program.</p>
+            <Link href="/projects">
+              <Button className="cmst-button-primary">
+                <Plus className="h-4 w-4 mr-2" />
+                Create Program
+              </Button>
+            </Link>
           </div>
         ) : (
           <div className="space-y-4">
-            {recentPrograms.map((program: any) => (
-              <div key={program.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center">
-                    <BookOpen className="h-5 w-5 text-emerald-600" />
+            {recentPrograms.slice(0, 5).map((program: any) => (
+              <div key={program.id} className="flex items-center justify-between p-4 rounded-lg border border-slate-200 hover:border-blue-200 hover:shadow-sm transition-all duration-200">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl flex items-center justify-center">
+                    <BookOpen className="h-6 w-6 text-blue-600" />
                   </div>
-                  <div>
-                    <p className="font-medium text-gray-900">{program.name}</p>
-                    <p className="text-sm text-gray-600">Program ID: {program.id.slice(0, 8)}</p>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-slate-900">{program.name}</h4>
+                    <p className="text-sm text-slate-500">Program ID: {program.id.slice(0, 8)}</p>
+                    <div className="flex items-center mt-2 space-x-4">
+                      <Badge className={getStatusColor(program.status)}>
+                        {formatStatus(program.status)}
+                      </Badge>
+                      {program.endDate && (
+                        <div className="flex items-center text-sm text-slate-500">
+                          <Clock className="h-3 w-3 mr-1" />
+                          Due: {new Date(program.endDate).toLocaleDateString()}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-                <div className="text-right">
-                  <Badge className={getStatusColor(program.status)}>
-                    {formatStatus(program.status)}
-                  </Badge>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {program.endDate ? `Due: ${new Date(program.endDate).toLocaleDateString()}` : "No due date"}
-                  </p>
-                </div>
+                <ArrowRight className="h-5 w-5 text-slate-400" />
               </div>
             ))}
           </div>
         )}
-      </CardContent>
-    </Card>
+
+        {recentPrograms && recentPrograms.length > 5 && (
+          <div className="mt-6 text-center">
+            <Link href="/projects">
+              <Button variant="ghost" className="text-blue-600 hover:text-blue-700">
+                View All Programs
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

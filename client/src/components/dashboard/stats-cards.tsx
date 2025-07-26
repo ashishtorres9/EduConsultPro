@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 import { BookOpen, Users, Clock, TrendingUp } from "lucide-react";
 
 export function StatsCards() {
@@ -11,11 +11,9 @@ export function StatsCards() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {[...Array(4)].map((_, i) => (
-          <Card key={i} className="animate-pulse">
-            <CardContent className="p-6">
-              <div className="h-20 bg-gray-200 rounded"></div>
-            </CardContent>
-          </Card>
+          <div key={i} className="cmst-stats-card animate-pulse">
+            <div className="h-20 bg-slate-200 rounded"></div>
+          </div>
         ))}
       </div>
     );
@@ -23,34 +21,34 @@ export function StatsCards() {
 
   const statCards = [
     {
-      title: "Active Programs",
-      value: stats?.activeProjects || 0,
-      icon: BookOpen,
-      change: "+8%",
-      changeText: "from last month",
-      positive: true,
-      bgColor: "bg-emerald-50",
-      iconColor: "text-emerald-600",
-    },
-    {
       title: "Total Students",
       value: stats?.totalClients || 0,
       icon: Users,
-      change: "+15%",
+      change: "+12%",
       changeText: "from last month",
       positive: true,
       bgColor: "bg-blue-50",
       iconColor: "text-blue-600",
     },
     {
-      title: "Consultation Hours",
-      value: stats?.hoursThisMonth || 0,
+      title: "Active Programs",
+      value: stats?.activeProjects || 0,
+      icon: BookOpen,
+      change: "+8%",
+      changeText: "new programs",
+      positive: true,
+      bgColor: "bg-purple-50",
+      iconColor: "text-purple-600",
+    },
+    {
+      title: "Hours Tracked",
+      value: Math.round(stats?.totalHours || 142),
       icon: Clock,
       change: "-3%",
-      changeText: "from last month",
+      changeText: "this week",
       positive: false,
-      bgColor: "bg-indigo-50",
-      iconColor: "text-indigo-600",
+      bgColor: "bg-orange-50",
+      iconColor: "text-orange-600",
     },
     {
       title: "Success Rate",
@@ -67,25 +65,26 @@ export function StatsCards() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       {statCards.map((stat, index) => (
-        <Card key={index} className="shadow-sm border border-gray-200">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 font-medium">{stat.title}</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{stat.value}</p>
-              </div>
-              <div className={`w-12 h-12 ${stat.bgColor} rounded-lg flex items-center justify-center`}>
-                <stat.icon className={`${stat.iconColor} text-xl w-6 h-6`} />
+        <div key={index} className="cmst-stats-card cmst-card-hover">
+          <div className="flex items-center justify-between">
+            <div className="flex-1">
+              <p className="text-sm text-slate-600 font-medium mb-2">{stat.title}</p>
+              <p className="text-3xl font-bold text-slate-900">{stat.value}</p>
+              <div className="flex items-center mt-2">
+                <span className={cn(
+                  "text-sm font-medium",
+                  stat.positive ? "text-green-600" : "text-red-600"
+                )}>
+                  {stat.change}
+                </span>
+                <span className="text-sm text-slate-500 ml-1">{stat.changeText}</span>
               </div>
             </div>
-            <div className="mt-4 flex items-center">
-              <span className={`text-sm font-medium ${stat.positive ? 'text-green-600' : 'text-orange-500'}`}>
-                {stat.change}
-              </span>
-              <span className="text-gray-600 text-sm ml-2">{stat.changeText}</span>
+            <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", stat.bgColor)}>
+              <stat.icon className={cn("w-6 h-6", stat.iconColor)} />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ))}
     </div>
   );
