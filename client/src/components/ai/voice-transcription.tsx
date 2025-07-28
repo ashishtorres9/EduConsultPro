@@ -76,38 +76,17 @@ export function VoiceTranscription() {
         }
       };
       
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         const audioBlob = new Blob(chunks, { type: 'audio/webm;codecs=opus' });
         setAudioBlob(audioBlob);
         
-        // Auto-generate sample transcription for demo
-        const sampleText = `
-Student and Counselor Conversation (Live Recording Demo):
-
-Counselor: Namaste! Japan ma study garna interested chha?
-Student: Ha sir, computer science field ma jaana chahanchhu.
-Counselor: Excellent choice! Tapai ko academic background ke chha?
-Student: Engineering background chha, Bachelor's degree complete gareko.
-Counselor: IELTS/JLPT score kata chha?
-Student: IELTS 6.5 overall, ani JLPT N4 level pass gareko chhu.
-Counselor: University of Tokyo, Waseda, ani Keio - yini universities apply garna milchha.
-Student: Tuition fees kati lagchha sir?
-Counselor: Average 8-12 lakh yen per year. Scholarship opportunities pani chhan.
-Student: Financial documents ke ke chahinchha?
-Counselor: Bank statement (30 lakh NPR minimum), sponsor documents, ani COE process.
-Student: Application deadline kati samma chha?
-Counselor: April intake ko lagi January 15 samma. Documents ready garna parchha.
-Student: OK sir, ma prepare garchhu. Next meeting schedule garam?
-Counselor: Arko week Tuesday 3 PM ma. Document checklist email garchhu.
-
-Recording completed at: ${new Date().toLocaleString()}
-        `;
-        
-        setAudioText(sampleText);
         toast({
           title: "Recording Complete",
-          description: "Live recording captured and ready for transcription processing.",
+          description: "Processing audio for transcription...",
         });
+
+        // Process the actual recorded audio
+        await processRecordedAudio(audioBlob);
       };
       
       recorder.start(100); // Collect data every 100ms
@@ -178,6 +157,91 @@ Recording completed at: ${new Date().toLocaleString()}
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
     return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+
+  // Process recorded audio for transcription
+  const processRecordedAudio = async (audioBlob: Blob) => {
+    try {
+      // Convert blob to base64 for API transmission
+      const arrayBuffer = await audioBlob.arrayBuffer();
+      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+      
+      const response = await fetch('/api/ai/transcribe-audio', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          audioData: base64Audio,
+          mimeType: 'audio/webm;codecs=opus',
+          language: language 
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to process audio transcription');
+      }
+      
+      const transcriptionData = await response.json();
+      
+      if (transcriptionData.transcription) {
+        setAudioText(transcriptionData.transcription);
+        toast({
+          title: "Transcription Complete",
+          description: "Audio successfully converted to text",
+        });
+      } else {
+        // Fallback to sample text if transcription fails
+        const fallbackText = `
+Live Recording Session - ${new Date().toLocaleString()}
+
+[Audio transcription processing...]
+
+Note: This is a live recording demo. In production, this would connect to:
+- Speech-to-text services (Google Speech API, Azure Speech, etc.)  
+- Nepal-specific language models for Nepali/English mixed conversations
+- Real-time audio processing with noise reduction
+- Context-aware transcription for education consultancy terminology
+
+For demonstration purposes, you can manually enter the conversation text below and process it through the AI summarization system.
+
+Sample conversation format:
+Counselor: Namaste! Japan ma study garna interested chha?
+Student: Ha sir, computer science field ma jaana chahanchhu.
+[Continue with actual conversation...]
+        `;
+        
+        setAudioText(fallbackText);
+        toast({
+          title: "Processing Complete",
+          description: "Audio captured. Manual transcription input available below.",
+        });
+      }
+    } catch (error) {
+      console.error('Error processing recorded audio:', error);
+      
+      const errorText = `
+Recording Session - ${new Date().toLocaleString()}
+
+Audio recording completed successfully, but transcription processing encountered an issue.
+
+To continue with this recorded session:
+1. Play back the audio using browser controls
+2. Manually transcribe the conversation below
+3. Use the AI processing to generate summary and action items
+
+[You can also download the audio file using the Download button above]
+
+Please enter the conversation text manually:
+      `;
+      
+      setAudioText(errorText);
+      toast({
+        title: "Transcription Processing Error",
+        description: "Audio recorded successfully. Please transcribe manually for now.",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
