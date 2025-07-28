@@ -85,6 +85,13 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       color: "text-green-600"
     },
     { 
+      name: "Mobile Dashboard", 
+      href: "/mobile-dashboard", 
+      icon: Home,
+      badge: "Mobile",
+      color: "text-purple-600"
+    },
+    { 
       name: "Analytics", 
       href: "/analytics", 
       icon: BarChart,

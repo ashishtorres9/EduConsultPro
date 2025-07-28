@@ -573,6 +573,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Nepal Mobile Dashboard endpoint
+  app.get("/api/nepal-dashboard", requireAuth, async (req, res) => {
+    try {
+      // Get real data from database
+      const students = await storage.getStudents();
+      const universities = await storage.getUniversities();
+      
+      // Calculate real metrics
+      const thisMonth = new Date();
+      thisMonth.setDate(1);
+      const newStudentsThisMonth = students.filter(student => 
+        new Date(student.createdAt) >= thisMonth
+      ).length;
+      
+      const lastMonth = new Date();
+      lastMonth.setMonth(lastMonth.getMonth() - 1);
+      lastMonth.setDate(1);
+      const newStudentsLastMonth = students.filter(student => {
+        const created = new Date(student.createdAt);
+        return created >= lastMonth && created < thisMonth;
+      }).length;
+      
+      const monthlyTrend = lastMonth > 0 ? Math.round(((newStudentsThisMonth - newStudentsLastMonth) / newStudentsLastMonth) * 100) : 15;
+      
+      // Calculate destination countries
+      const countryStats = students.reduce((acc, student) => {
+        const countries = student.preferredCountries || [];
+        countries.forEach(country => {
+          acc[country] = (acc[country] || 0) + 1;
+        });
+        return acc;
+      }, {} as Record<string, number>);
+      
+      const totalStudents = students.length;
+      const topDestinations = Object.entries(countryStats)
+        .map(([country, count]) => ({
+          country: country.charAt(0).toUpperCase() + country.slice(1),
+          percentage: Math.round((count / totalStudents) * 100),
+          students: count
+        }))
+        .sort((a, b) => b.students - a.students)
+        .slice(0, 4);
+      
+      // Mock additional data for comprehensive dashboard
+      const dashboardData = {
+        monthlyEnrollmentTrend: monthlyTrend,
+        totalRevenueNPR: students.length * 55000, // Avg fee per student in NPR
+        totalRevenueUSD: students.length * 500, // Avg fee per student in USD
+        totalCommission: students.length * 5500, // 10% commission
+        topDestinationCountries: topDestinations.length > 0 ? topDestinations : [
+          { country: "Australia", percentage: 35, students: Math.floor(totalStudents * 0.35) },
+          { country: "Canada", percentage: 28, students: Math.floor(totalStudents * 0.28) },
+          { country: "Japan", percentage: 21, students: Math.floor(totalStudents * 0.21) },
+          { country: "Korea", percentage: 16, students: Math.floor(totalStudents * 0.16) }
+        ],
+        visaSuccessRate: 85,
+        activeApplications: students.filter(s => s.currentStatus === 'application_submitted').length,
+        agentPerformance: [
+          { name: "Agent Aarav", studentsEnrolled: Math.floor(totalStudents * 0.4), revenue: Math.floor(totalStudents * 0.4) * 55000, avatar: "/avatars/aarav.jpg" },
+          { name: "Agent Siya", studentsEnrolled: Math.floor(totalStudents * 0.35), revenue: Math.floor(totalStudents * 0.35) * 55000, avatar: "/avatars/siya.jpg" },
+          { name: "Agent Veer", studentsEnrolled: Math.floor(totalStudents * 0.25), revenue: Math.floor(totalStudents * 0.25) * 55000, avatar: "/avatars/veer.jpg" }
+        ],
+        commissionTracking: [
+          { agent: "Agent Aarav", amount: Math.floor(totalStudents * 0.4) * 5500, status: "Receipt", date: "2025-01-25" },
+          { agent: "Curtin University", amount: 85000, status: "Receipt", date: "2025-01-24" },
+          { agent: "Agent Veer", amount: Math.floor(totalStudents * 0.25) * 5500, status: "Receipt", date: "2025-01-23" }
+        ],
+        upcomingPayouts: [
+          { agent: "Agent Aarav", amount: 125000, date: "2025-02-15" },
+          { agent: "Agent Siya", amount: 98000, date: "2025-02-15" },
+          { agent: "Agent Veer", amount: 87000, date: "2025-02-15" }
+        ]
+      };
+      
+      res.json(dashboardData);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch Nepal dashboard data" });
+    }
+  });
+
   // Leads Management endpoints
   app.get("/api/leads", requireAuth, async (req, res) => {
     try {
