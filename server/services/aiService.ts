@@ -104,6 +104,11 @@ export class AIService {
            
            Transcription: ${audioText}`;
 
+      // Check if Anthropic is properly configured
+      if (!anthropic) {
+        throw new Error('Anthropic API not configured');
+      }
+
       const response = await anthropic.messages.create({
         model: DEFAULT_MODEL_STR,
         system: `You are an expert education counselor assistant. Format counseling session notes professionally and extract actionable insights for Nepal education consultancy.`,
