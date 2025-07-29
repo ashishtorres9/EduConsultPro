@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Mic, MicOff, FileText, CheckCircle, Clock, Square, Play, Download } from 'lucide-react';
+import { Mic, MicOff, FileText, CheckCircle, Clock, Square, Play, Download, Plus } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 
@@ -52,9 +52,27 @@ export function VoiceTranscription() {
     transcribeMutation.mutate({ audioText, language });
   };
 
+  // Function to start a new session manually
+  const startNewSession = () => {
+    setAudioText("");
+    setAudioBlob(null);
+    setResult(null);
+    setRecordingTime(0);
+    
+    toast({
+      title: "New Session Started",
+      description: "Previous session cleared. Ready for new recording.",
+    });
+  };
+
   // Real-time recording functionality
   const startRecording = async () => {
     try {
+      // Clear previous session data for fresh start
+      setAudioText("");
+      setAudioBlob(null);
+      setResult(null);
+      
       const mediaStream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
           echoCancellation: true,
@@ -100,8 +118,8 @@ export function VoiceTranscription() {
       }, 1000);
       
       toast({
-        title: "Recording Started",
-        description: "Live audio recording in progress. Speak clearly for best transcription results.",
+        title: "New Recording Session Started",
+        description: "Previous session cleared. Recording fresh audio...",
       });
       
     } catch (error) {
@@ -170,7 +188,8 @@ export function VoiceTranscription() {
       const compressedBlob = await compressAudioBlob(audioBlob);
       
       const arrayBuffer = await compressedBlob.arrayBuffer();
-      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+      const uint8Array = new Uint8Array(arrayBuffer);
+      const base64Audio = btoa(Array.from(uint8Array, byte => String.fromCharCode(byte)).join(''));
       
       const response = await fetch('/api/ai/transcribe-audio', {
         method: 'POST',
@@ -343,7 +362,7 @@ Counselor: Next Wednesday 3 PM ma appointment dinchhu. University application st
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 flex-wrap gap-2">
             <Select value={language} onValueChange={(value: 'nepali' | 'english') => setLanguage(value)}>
               <SelectTrigger className="w-40">
                 <SelectValue />
@@ -362,6 +381,17 @@ Counselor: Next Wednesday 3 PM ma appointment dinchhu. University application st
             >
               {isRecording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
               <span>{isRecording ? 'Stop Recording' : 'Start Live Recording'}</span>
+            </Button>
+
+            <Button
+              onClick={startNewSession}
+              variant="outline"
+              size="sm"
+              className="flex items-center space-x-2"
+              disabled={isRecording}
+            >
+              <Plus className="h-4 w-4" />
+              <span>New Session</span>
             </Button>
             
             {audioBlob && (
