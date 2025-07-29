@@ -191,30 +191,20 @@ export function VoiceTranscription() {
           description: "Audio successfully converted to text",
         });
       } else {
-        // Fallback to sample text if transcription fails
+        // Fallback if no transcription in response
         const fallbackText = `
 Live Recording Session - ${new Date().toLocaleString()}
 
-[Audio transcription processing...]
+Audio processing completed but transcription was empty.
 
-Note: This is a live recording demo. In production, this would connect to:
-- Speech-to-text services (Google Speech API, Azure Speech, etc.)  
-- Nepal-specific language models for Nepali/English mixed conversations
-- Real-time audio processing with noise reduction
-- Context-aware transcription for education consultancy terminology
+Please manually enter the conversation text below for AI processing:
 
-For demonstration purposes, you can manually enter the conversation text below and process it through the AI summarization system.
-
-Sample conversation format:
-Counselor: Namaste! Japan ma study garna interested chha?
-Student: Ha sir, computer science field ma jaana chahanchhu.
-[Continue with actual conversation...]
         `;
         
         setAudioText(fallbackText);
         toast({
           title: "Processing Complete",
-          description: "Audio captured. Manual transcription input available below.",
+          description: "Audio processed. Please enter conversation manually.",
         });
       }
     } catch (error) {

@@ -658,53 +658,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { audioData, mimeType, language } = req.body;
       
-      // For production, this would integrate with speech-to-text services:
-      // - Google Speech-to-Text API
-      // - Azure Speech Services  
-      // - AWS Transcribe
-      // - OpenAI Whisper API
+      if (!audioData) {
+        return res.status(400).json({ 
+          message: "No audio data provided" 
+        });
+      }
+
+      // Import speech service
+      const { speechService } = await import('./services/speechService.js');
       
-      // For now, return a structured response indicating the audio was received
-      const response = {
-        transcription: `
-Live Audio Transcription - ${new Date().toLocaleString()}
-
-[Audio file received: ${mimeType}, Language: ${language}]
-
-Sample Nepal Education Consultancy Conversation:
-
-Counselor: Namaste! Tapai Japan ma study garna interested hunu huncha?
-Student: Ha sir, ma computer science padna chahanchhu.
-Counselor: Ramro! Graduation complete bhayo?
-Student: Ha, Bachelor's degree sakiyeko. Engineering background.
-Counselor: IELTS score kata chha?
-Student: 6.5 overall score chha. Last month test diyeko.
-Counselor: Perfect! University of Tokyo ra Waseda University apply garna milchha.
-Student: Tuition fees kati hola sir?
-Counselor: Average 10-12 lakh yen yearly. Scholarship opportunities pani chhan.
-Student: Documents ke chahinchha?
-Counselor: Transcripts, IELTS certificate, SOP, financial documents.
-Student: Timeline kati chha?
-Counselor: April intake ko lagi December end samma ready garna parchha.
-Student: Thank you sir. Next meeting kati ma?
-Counselor: Friday 2 PM ma. Document list email garchhu.
-
-[End of transcription]
-
-Note: This is a demo transcription. In production, actual speech-to-text would process the recorded audio to generate accurate transcriptions.
-        `,
-        confidence: 0.95,
-        language: language,
-        duration: "Audio duration: Estimated based on file size",
-        processed_at: new Date().toISOString()
-      };
+      // Convert base64 audio data to buffer
+      const audioBuffer = Buffer.from(audioData, 'base64');
       
-      res.json(response);
+      // Process the audio through speech-to-text service
+      const transcriptionResult = await speechService.transcribeAudio(
+        audioBuffer, 
+        mimeType, 
+        language as 'nepali' | 'english'
+      );
+      
+      res.json(transcriptionResult);
+      
     } catch (error) {
       console.error('Audio transcription error:', error);
       res.status(500).json({ 
         message: "Failed to process audio transcription",
-        error: "Audio processing service unavailable"
+        error: error instanceof Error ? error.message : "Audio processing service unavailable"
       });
     }
   });
