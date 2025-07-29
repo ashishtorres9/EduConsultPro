@@ -24,8 +24,10 @@ class SpeechService {
         throw new Error('OpenAI API key not configured');
       }
 
-      // Convert buffer to File object for OpenAI
-      const audioFile = new File([audioBuffer], 'audio.webm', { type: mimeType });
+      // Create FormData with audio file for OpenAI Whisper
+      const formData = new FormData();
+      const audioBlob = new Blob([audioBuffer], { type: mimeType });
+      const audioFile = new File([audioBlob], 'audio.webm', { type: mimeType });
 
       // Use OpenAI Whisper for transcription
       const transcriptionResponse = await this.openai.audio.transcriptions.create({
