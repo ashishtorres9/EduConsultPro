@@ -25,6 +25,44 @@ export const DESTINATION_COUNTRIES = [
   'Japan', 'Korea', 'Canada', 'Australia', 'USA', 'UK', 'Germany', 'New Zealand'
 ] as const;
 
+// Nepal-specific currency and business constants
+export const NEPAL_CURRENCY = {
+  SYMBOL: 'Rs.',
+  CODE: 'NPR',
+  NAME: 'Nepalese Rupee'
+} as const;
+
+// Typical exchange rates (should be fetched from API in production)
+export const EXCHANGE_RATES = {
+  USD: 133.50,
+  AUD: 85.20,
+  CAD: 98.75,
+  GBP: 165.30,
+  EUR: 145.80,
+  JPY: 0.88,
+  KRW: 0.099
+} as const;
+
+// Nepal education consultancy fee ranges (in NPR)
+export const CONSULTANCY_FEE_RANGES = {
+  BASIC: { min: 50000, max: 100000 },
+  STANDARD: { min: 100000, max: 200000 },
+  PREMIUM: { min: 200000, max: 400000 },
+  VIP: { min: 400000, max: 800000 }
+} as const;
+
+// University application fees by country (in NPR equivalent)
+export const APPLICATION_FEES_NPR = {
+  USA: { min: 8000, max: 15000 },
+  CANADA: { min: 6000, max: 12000 },
+  AUSTRALIA: { min: 5000, max: 10000 },
+  UK: { min: 7000, max: 14000 },
+  GERMANY: { min: 3000, max: 8000 },
+  JAPAN: { min: 4000, max: 9000 },
+  KOREA: { min: 3500, max: 7000 },
+  NEW_ZEALAND: { min: 4500, max: 9500 }
+} as const;
+
 export const EDUCATION_LEVELS = [
   'SEE', '+2/A Level', 'Bachelor', 'Master', 'PhD'
 ] as const;

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { formatNPR, formatNPRCompact, formatPercentage } from "@/utils/format";
 import { 
   Users, 
   GraduationCap, 
@@ -164,7 +165,7 @@ export default function Dashboard() {
               <DollarSign className="h-4 w-4 text-orange-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-orange-600">₹ {metrics.revenueNPR.toLocaleString()}</div>
+              <div className="text-2xl font-bold text-orange-600">{formatNPRCompact(metrics.revenueNPR)}</div>
               <p className="text-xs text-gray-500">This month</p>
             </CardContent>
           </Card>

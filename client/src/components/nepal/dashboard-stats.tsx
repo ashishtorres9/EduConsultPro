@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { formatNPR, formatNPRCompact } from "@/utils/format";
 import { 
   Users, 
   GraduationCap, 
@@ -53,7 +54,7 @@ export function NepalDashboardStats({ data }: DashboardStatsProps) {
     },
     {
       title: "Monthly Revenue",
-      value: `NPR ${data.monthlyRevenue.toLocaleString()}`,
+      value: formatNPRCompact(data.monthlyRevenue),
       description: "Commission earned this month",
       icon: DollarSign,
       color: "text-yellow-600",

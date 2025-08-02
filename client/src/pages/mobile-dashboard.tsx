@@ -12,6 +12,8 @@ import {
   BarChart3, FileText, MessageCircle, Menu
 } from "lucide-react";
 import { formatDate } from "@/utils/formatDate";
+import { formatNPR, formatNPRCompact, formatPercentage, formatForeignCurrency } from "@/utils/format";
+import { EXCHANGE_RATES } from "@/utils/constants";
 
 // Types for Nepal dashboard data
 interface NepalDashboardStats {
@@ -124,7 +126,7 @@ export default function MobileDashboard() {
             <Card>
               <CardContent className="p-4">
                 <div className="text-sm text-gray-600 mb-1">Total Revenue (NPR)</div>
-                <div className="text-xl font-bold">₹{(stats.totalRevenueNPR / 1000).toFixed(0)}K</div>
+                <div className="text-xl font-bold">{formatNPRCompact(stats.totalRevenueNPR)}</div>
                 <div className="text-xs text-green-600">+10%</div>
               </CardContent>
             </Card>
@@ -132,7 +134,7 @@ export default function MobileDashboard() {
             <Card>
               <CardContent className="p-4">
                 <div className="text-sm text-gray-600 mb-1">Total Commission (NPR)</div>
-                <div className="text-xl font-bold">₹{(stats.totalCommission / 1000).toFixed(0)}K</div>
+                <div className="text-xl font-bold">{formatNPRCompact(stats.totalCommission)}</div>
                 <div className="text-xs text-green-600">+8%</div>
               </CardContent>
             </Card>
@@ -201,7 +203,7 @@ export default function MobileDashboard() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-semibold">₹{(agent.revenue / 1000).toFixed(0)}K</div>
+                    <div className="font-semibold">{formatNPRCompact(agent.revenue)}</div>
                     <Badge variant="secondary" className="text-xs">#{index + 1}</Badge>
                   </div>
                 </div>
@@ -220,7 +222,7 @@ export default function MobileDashboard() {
                   <div>
                     <div className="font-medium text-sm">{commission.agent}</div>
                     <div className="text-xs text-gray-500">
-                      Last Commission Earned: ₹{(commission.amount / 1000).toFixed(0)}K (NPR)
+                      Last Commission Earned: {formatNPR(commission.amount)}
                     </div>
                   </div>
                   <Badge variant="outline" className="text-xs">{commission.status}</Badge>
@@ -242,7 +244,7 @@ export default function MobileDashboard() {
                     <div className="text-xs text-gray-500">Next Payout Date</div>
                   </div>
                   <div className="text-right">
-                    <div className="font-semibold text-sm">₹{(payout.amount / 1000).toFixed(0)}K</div>
+                    <div className="font-semibold text-sm">{formatNPRCompact(payout.amount)}</div>
                     <div className="text-xs text-blue-600">{formatDate(new Date(payout.date))}</div>
                   </div>
                 </div>
@@ -259,8 +261,8 @@ export default function MobileDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-sm text-gray-600">July 2024</div>
-                  <div className="text-lg font-bold">₹195K</div>
-                  <div className="text-xs text-gray-500">Total Commission Processed (NPR)</div>
+                  <div className="text-lg font-bold">{formatNPRCompact(195000)}</div>
+                  <div className="text-xs text-gray-500">Total Commission Processed</div>
                 </div>
                 <TrendingUp className="h-8 w-8 text-green-500" />
               </div>

@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
+import { formatForeignCurrency } from '@/utils/format';
+import { EXCHANGE_RATES } from '@/utils/constants';
 import { 
   GraduationCap, 
   Globe, 
@@ -44,14 +46,14 @@ export default function LandingPage() {
       country: 'Canada', 
       flag: '🇨🇦', 
       programs: 'Business, Healthcare, IT',
-      scholarships: 'Up to CAD 25,000',
+      scholarships: `Up to ${formatForeignCurrency(25000, 'CAD', EXCHANGE_RATES.CAD).npr}`,
       visaRate: '92%'
     },
     { 
       country: 'Australia', 
       flag: '🇦🇺', 
       programs: 'Medicine, Engineering, Arts',
-      scholarships: 'Up to AUD 30,000',
+      scholarships: `Up to ${formatForeignCurrency(30000, 'AUD', EXCHANGE_RATES.AUD).npr}`,
       visaRate: '90%'
     },
     { 
@@ -69,7 +71,7 @@ export default function LandingPage() {
       university: 'University of Tokyo',
       course: 'Computer Science',
       year: '2024',
-      scholarship: '¥1,500,000',
+      scholarship: formatForeignCurrency(1500000, 'JPY', EXCHANGE_RATES.JPY).npr,
       image: '👨‍🎓'
     },
     {
@@ -77,7 +79,7 @@ export default function LandingPage() {
       university: 'University of Toronto',
       course: 'Business Administration',
       year: '2024',
-      scholarship: 'CAD 20,000',
+      scholarship: formatForeignCurrency(20000, 'CAD', EXCHANGE_RATES.CAD).npr,
       image: '👩‍🎓'
     },
     {
@@ -85,7 +87,7 @@ export default function LandingPage() {
       university: 'University of Melbourne',
       course: 'Engineering',
       year: '2023',
-      scholarship: 'AUD 25,000',
+      scholarship: formatForeignCurrency(25000, 'AUD', EXCHANGE_RATES.AUD).npr,
       image: '👨‍🎓'
     }
   ];
