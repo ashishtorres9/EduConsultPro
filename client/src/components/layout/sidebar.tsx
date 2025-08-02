@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { 
   GraduationCap, Home, Users, BookOpen, Clock, 
   BarChart, FileText, Library, Settings, LogOut, 
-  ChevronDown, Bell, Search, Bot, MessageCircle, Target
+  ChevronDown, Bell, Search, Bot, MessageCircle, Target, Workflow
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,13 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       icon: Home,
       badge: null,
       color: "text-blue-600"
+    },
+    { 
+      name: "Workflow Manager", 
+      href: "/workflow", 
+      icon: Workflow,
+      badge: "Sync",
+      color: "text-indigo-600"
     },
     { 
       name: "Nepal Students", 

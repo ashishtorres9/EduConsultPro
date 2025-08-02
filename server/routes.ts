@@ -51,6 +51,123 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Workflow Dashboard routes
+  app.get("/api/dashboard/metrics", requireAuth, async (req, res) => {
+    try {
+      // Mock synchronized workflow metrics for demo
+      const metrics = {
+        totalStudents: 127,
+        activeApplications: 45,
+        totalLeads: 38,
+        conversionRate: 72,
+        monthlyRevenue: 2750000,
+        visaSuccessRate: 88,
+        pendingTasks: 23,
+        upcomingDeadlines: 8
+      };
+      res.json(metrics);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch workflow metrics" });
+    }
+  });
+
+  app.get("/api/dashboard/activities", requireAuth, async (req, res) => {
+    try {
+      // Mock recent activities for synchronized workflow
+      const activities = [
+        {
+          id: '1',
+          type: 'student',
+          message: 'New student registration completed',
+          timestamp: new Date().toISOString(),
+          priority: 'medium',
+          studentName: 'Rajesh Sharma',
+          status: 'document_collection'
+        },
+        {
+          id: '2',
+          type: 'visa',
+          message: 'Visa approved for student',
+          timestamp: new Date(Date.now() - 3600000).toISOString(),
+          priority: 'high',
+          studentName: 'Priya Adhikari',
+          status: 'visa_approved'
+        }
+      ];
+      res.json(activities);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch activities" });
+    }
+  });
+
+  app.get("/api/dashboard/tasks", requireAuth, async (req, res) => {
+    try {
+      // Mock upcoming tasks for workflow management
+      const tasks = [
+        {
+          id: '1',
+          title: 'Follow up on visa interview preparation',
+          studentName: 'Rajesh Sharma',
+          dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+          priority: 'high',
+          type: 'visa_prep',
+          description: 'Schedule mock interview session and review documents'
+        }
+      ];
+      res.json(tasks);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch tasks" });
+    }
+  });
+
+  app.get("/api/leads", requireAuth, async (req, res) => {
+    try {
+      // Mock leads data for conversion pipeline
+      const leads = [
+        {
+          id: '1',
+          firstName: 'Rajesh',
+          lastName: 'Sharma',
+          email: 'rajesh.sharma@gmail.com',
+          phone: '+977-9801234567',
+          source: 'facebook',
+          status: 'new',
+          priority: 'high',
+          preferredCountries: ['Japan', 'Korea'],
+          courseLevel: 'bachelor',
+          budget: 2500000,
+          notes: 'Interested in engineering programs. Has strong academic background.',
+          assignedTo: 'Consultant A',
+          createdAt: new Date().toISOString().split('T')[0],
+          lastContactDate: new Date().toISOString().split('T')[0],
+          nextFollowUpDate: new Date(Date.now() + 172800000).toISOString().split('T')[0],
+          conversionProbability: 85
+        }
+      ];
+      res.json(leads);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch leads" });
+    }
+  });
+
+  app.patch("/api/leads/:id", requireAuth, async (req, res) => {
+    try {
+      // Mock lead update
+      res.json({ message: "Lead updated successfully" });
+    } catch (error) {
+      res.status(400).json({ message: "Failed to update lead" });
+    }
+  });
+
+  app.post("/api/leads/:id/convert", requireAuth, async (req, res) => {
+    try {
+      // Mock lead to student conversion
+      res.json({ message: "Lead converted to student successfully" });
+    } catch (error) {
+      res.status(400).json({ message: "Failed to convert lead" });
+    }
+  });
+
   // Dashboard routes - Nepal consultancy specific
   app.get("/api/dashboard", requireAuth, async (req, res) => {
     try {

@@ -1,143 +1,210 @@
-// Nepal-specific formatting utilities
+// Utility functions for Nepal-specific formatting
 
 /**
- * Format currency in Nepalese Rupees (NPR)
- * @param amount - Amount to format
- * @param includeSymbol - Whether to include Rs. symbol
- * @returns Formatted currency string
+ * Format Nepali currency (NPR)
  */
-export const formatNPR = (amount: number, includeSymbol: boolean = true): string => {
-  const formatted = new Intl.NumberFormat('en-NP', {
-    style: 'decimal',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(amount);
+export function formatNPR(amount: number, showSymbol: boolean = true): string {
+  if (amount === 0) return showSymbol ? 'Rs. 0' : '0';
   
-  return includeSymbol ? `Rs. ${formatted}` : formatted;
-};
+  const formatted = amount.toLocaleString('en-IN', {
+    maximumFractionDigits: 0,
+  });
+  
+  return showSymbol ? `Rs. ${formatted}` : formatted;
+}
 
 /**
- * Format large NPR amounts with K/Lakh/Crore notation
- * @param amount - Amount to format
- * @returns Formatted currency string with suffix
+ * Format NPR in compact form (K, L, Cr)
  */
-export const formatNPRCompact = (amount: number): string => {
+export function formatNPRCompact(amount: number): string {
+  if (amount === 0) return 'Rs. 0';
+  
   if (amount >= 10000000) { // 1 Crore
     return `Rs. ${(amount / 10000000).toFixed(1)}Cr`;
   } else if (amount >= 100000) { // 1 Lakh
     return `Rs. ${(amount / 100000).toFixed(1)}L`;
   } else if (amount >= 1000) { // 1 Thousand
     return `Rs. ${(amount / 1000).toFixed(1)}K`;
+  } else {
+    return `Rs. ${amount}`;
   }
-  return formatNPR(amount);
-};
+}
 
 /**
- * Format percentage for Nepal context
- * @param value - Percentage value (0-100)
- * @returns Formatted percentage string
+ * Format Nepal date in BS (Bikram Sambat) or AD
  */
-export const formatPercentage = (value: number): string => {
-  return `${value.toFixed(1)}%`;
-};
+export function formatNepalDate(dateString: string, format: 'BS' | 'AD' = 'AD'): string {
+  if (!dateString) return 'N/A';
+  
+  const date = new Date(dateString);
+  
+  if (format === 'AD') {
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+  } else {
+    // For BS format, we'd need a proper BS conversion library
+    // For now, return AD with BS indicator
+    return `${date.toLocaleDateString('en-GB')} BS`;
+  }
+}
 
 /**
- * Format dates in Nepal format (DD/MM/YYYY)
- * @param date - Date to format
- * @returns Formatted date string
+ * Format Nepal phone number
  */
-export const formatNepalDate = (date: Date | string): string => {
-  const d = new Date(date);
-  return d.toLocaleDateString('en-GB'); // DD/MM/YYYY format
-};
-
-/**
- * Format phone numbers in Nepal format
- * @param phone - Phone number to format
- * @returns Formatted phone string
- */
-export const formatNepalPhone = (phone: string): string => {
-  // Remove all non-digits
+export function formatNepalPhone(phone: string): string {
+  if (!phone) return 'N/A';
+  
+  // Remove any non-digits
   const digits = phone.replace(/\D/g, '');
   
-  // Format based on Nepal mobile/landline patterns
-  if (digits.length === 10 && digits.startsWith('9')) {
-    // Mobile: 98X-XXX-XXXX
-    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
-  } else if (digits.length === 8) {
-    // Landline: XX-XXXXXX
-    return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+  // Nepal mobile numbers are typically 10 digits starting with 98
+  if (digits.length === 10 && digits.startsWith('98')) {
+    return `+977-${digits}`;
   }
   
-  return phone; // Return original if doesn't match pattern
-};
+  // If already formatted with +977
+  if (phone.startsWith('+977')) {
+    return phone;
+  }
+  
+  // Return as-is if doesn't match expected format
+  return phone;
+}
 
 /**
- * Commission calculation and formatting for education consultancy
- * @param amount - Base amount
- * @param rate - Commission rate (percentage)
- * @returns Object with commission details
+ * Format percentage
  */
-export const calculateCommission = (amount: number, rate: number) => {
-  const commission = (amount * rate) / 100;
-  const total = amount + commission;
+export function formatPercentage(value: number, decimals: number = 1): string {
+  return `${value.toFixed(decimals)}%`;
+}
+
+/**
+ * Format time duration in Nepal time
+ */
+export function formatNepalTime(dateString: string): string {
+  if (!dateString) return 'N/A';
   
-  return {
-    baseAmount: formatNPR(amount),
-    commissionRate: formatPercentage(rate),
-    commissionAmount: formatNPR(commission),
-    totalAmount: formatNPR(total),
-    raw: {
-      baseAmount: amount,
-      commission,
-      total
+  const date = new Date(dateString);
+  
+  // Nepal is UTC+5:45
+  const nepalTime = new Date(date.getTime() + (5 * 60 + 45) * 60 * 1000);
+  
+  return nepalTime.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+}
+
+/**
+ * Format student status for display
+ */
+export function formatStudentStatus(status: string): string {
+  return status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+}
+
+/**
+ * Calculate days until deadline
+ */
+export function daysUntilDeadline(dateString: string): number {
+  if (!dateString) return 0;
+  
+  const deadline = new Date(dateString);
+  const today = new Date();
+  const diffTime = deadline.getTime() - today.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  return diffDays;
+}
+
+/**
+ * Format academic year (Nepal follows different academic calendar)
+ */
+export function formatAcademicYear(year: number): string {
+  return `${year}-${year + 1}`;
+}
+
+/**
+ * Format IELTS/TOEFL scores
+ */
+export function formatTestScore(test: 'IELTS' | 'TOEFL', score: number): string {
+  if (test === 'IELTS') {
+    return `${score.toFixed(1)} IELTS`;
+  } else {
+    return `${Math.round(score)} TOEFL`;
+  }
+}
+
+/**
+ * Format university application deadlines
+ */
+export function formatDeadline(dateString: string, showUrgency: boolean = true): string {
+  if (!dateString) return 'No deadline set';
+  
+  const daysLeft = daysUntilDeadline(dateString);
+  const formattedDate = formatNepalDate(dateString);
+  
+  if (!showUrgency) return formattedDate;
+  
+  if (daysLeft < 0) {
+    return `${formattedDate} (Overdue)`;
+  } else if (daysLeft === 0) {
+    return `${formattedDate} (Today!)`;
+  } else if (daysLeft <= 7) {
+    return `${formattedDate} (${daysLeft} days left)`;
+  } else {
+    return formattedDate;
+  }
+}
+
+/**
+ * Format consultation duration
+ */
+export function formatConsultationDuration(minutes: number): string {
+  if (minutes < 60) {
+    return `${minutes} minutes`;
+  } else {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    
+    if (remainingMinutes === 0) {
+      return `${hours} hour${hours > 1 ? 's' : ''}`;
+    } else {
+      return `${hours}h ${remainingMinutes}m`;
     }
-  };
-};
+  }
+}
 
 /**
- * Student fee structure formatting for Nepal education context
- * @param fees - Fee breakdown object
- * @returns Formatted fee structure
+ * Format foreign currency with NPR conversion
  */
-export const formatStudentFees = (fees: {
-  tuitionFee?: number;
-  applicationFee?: number;
-  visaFee?: number;
-  consultancyFee?: number;
-  other?: number;
-}) => {
-  const total = Object.values(fees).reduce((sum, fee) => sum + (fee || 0), 0);
+export function formatForeignCurrency(amount: number, currency: 'USD' | 'EUR' | 'AUD' | 'CAD' | 'GBP' | 'JPY' | 'KRW', exchangeRate: number): { foreign: string; npr: string } {
+  const symbols: { [key: string]: string } = {
+    USD: '$',
+    EUR: '€',
+    AUD: 'A$',
+    CAD: 'C$',
+    GBP: '£',
+    JPY: '¥',
+    KRW: '₩'
+  };
   
-  return {
-    tuitionFee: fees.tuitionFee ? formatNPR(fees.tuitionFee) : '-',
-    applicationFee: fees.applicationFee ? formatNPR(fees.applicationFee) : '-',
-    visaFee: fees.visaFee ? formatNPR(fees.visaFee) : '-',
-    consultancyFee: fees.consultancyFee ? formatNPR(fees.consultancyFee) : '-',
-    other: fees.other ? formatNPR(fees.other) : '-',
-    total: formatNPR(total),
-    totalCompact: formatNPRCompact(total)
-  };
-};
-
-/**
- * Exchange rate formatting for foreign currency
- * @param amount - Amount in foreign currency
- * @param currency - Currency code (USD, AUD, etc.)
- * @param exchangeRate - NPR exchange rate
- * @returns Formatted currency conversion
- */
-export const formatForeignCurrency = (
-  amount: number, 
-  currency: string, 
-  exchangeRate: number
-) => {
+  let foreignFormatted: string;
+  if (currency === 'JPY' || currency === 'KRW') {
+    // No decimal places for JPY and KRW
+    foreignFormatted = `${symbols[currency]}${amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+  } else {
+    foreignFormatted = `${symbols[currency]}${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+  
   const nprAmount = amount * exchangeRate;
+  const nprFormatted = formatNPR(nprAmount);
   
   return {
-    foreign: `${currency} ${amount.toLocaleString()}`,
-    npr: formatNPR(nprAmount),
-    nprCompact: formatNPRCompact(nprAmount),
-    rate: `1 ${currency} = Rs. ${exchangeRate}`
+    foreign: foreignFormatted,
+    npr: nprFormatted
   };
-};
+}
