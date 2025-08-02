@@ -8,6 +8,7 @@ import { insertUserSchema, User as SelectUser, InsertUser } from "@shared/schema
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { USER_ROLES } from "@/utils/constants";
+import { useLocation } from "wouter";
 
 type AuthContextType = {
   user: SelectUser | null;
@@ -29,6 +30,7 @@ type LoginData = Pick<InsertUser, "username" | "password">;
 export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const {
     data: user,
     error,
@@ -45,6 +47,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
+      
+      // Redirect to consultancy dashboard after successful login
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromDemo = urlParams.get('from') === 'demo';
+      
+      if (fromDemo || user.role === 'admin' || user.role === 'consultant') {
+        navigate("/dashboard");
+      } else if (user.role === 'client') {
+        // Student portal - could redirect to student dashboard
+        navigate("/dashboard");
+      }
     },
     onError: (error: Error) => {
       toast({
@@ -62,6 +75,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
+      
+      // Redirect to consultancy dashboard after successful registration
+      const urlParams = new URLSearchParams(window.location.search);
+      const fromDemo = urlParams.get('from') === 'demo';
+      
+      if (fromDemo || user.role === 'admin' || user.role === 'consultant') {
+        navigate("/dashboard");
+      } else if (user.role === 'client') {
+        // Student portal - could redirect to student dashboard
+        navigate("/dashboard");
+      }
     },
     onError: (error: Error) => {
       toast({

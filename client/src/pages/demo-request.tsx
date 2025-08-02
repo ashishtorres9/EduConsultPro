@@ -88,8 +88,13 @@ export default function DemoRequestPage() {
       if (response.ok) {
         toast({
           title: "Demo Request Submitted!",
-          description: "We'll contact you within 24 hours to schedule your personalized demo.",
+          description: "Please login or register to access the consultancy platform.",
         });
+        
+        // Redirect to auth page with demo parameter after successful submission
+        setTimeout(() => {
+          window.location.href = '/auth?from=demo';
+        }, 2000);
         
         // Reset form
         setFormData({
@@ -413,15 +418,30 @@ export default function DemoRequestPage() {
                   />
                 </div>
 
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  size="lg"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? 'Submitting...' : 'Request Demo'}
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
+                <div className="space-y-3">
+                  <Button 
+                    type="submit" 
+                    className="w-full" 
+                    size="lg"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? 'Submitting...' : 'Request Demo'}
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                  
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-2">Already have an account?</p>
+                    <Button 
+                      variant="outline" 
+                      className="w-full" 
+                      size="lg"
+                      onClick={() => window.location.href = '/auth?from=demo'}
+                    >
+                      Access Platform Now
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                </div>
               </form>
             </CardContent>
           </Card>
