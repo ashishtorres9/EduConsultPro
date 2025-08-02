@@ -23,7 +23,9 @@ import {
   Star,
   ArrowRight,
   Play,
-  Clock
+  Clock,
+  Briefcase,
+  Shield
 } from 'lucide-react';
 import { Link } from 'wouter';
 
@@ -427,6 +429,121 @@ export default function LandingPage() {
                 <div>
                   <h4 className="font-semibold text-green-900">Perfect Synchronization</h4>
                   <p className="text-green-700">Same data, different views - ensuring transparency and efficiency</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Student Benefits & Career Preparation */}
+      <section className="py-20 bg-gradient-to-r from-green-50 to-blue-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <Badge className="bg-green-100 text-green-800 mb-4">
+              🚀 Student Benefits & Career Preparation
+            </Badge>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Complete Career Preparation Program</h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              Beyond consultancy services, we provide comprehensive career preparation benefits that set our students up for success in their international education journey.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+            <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+              <div className="bg-blue-100 rounded-lg p-3 w-fit mb-4">
+                <GraduationCap className="w-8 h-8 text-blue-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Pre-Departure Training</h3>
+              <p className="text-gray-600 mb-4">Comprehensive orientation covering cultural adaptation, academic expectations, and life skills for international students.</p>
+              <ul className="text-sm text-gray-500 space-y-1">
+                <li>• Cultural orientation sessions</li>
+                <li>• Academic writing workshops</li>
+                <li>• Banking & accommodation guidance</li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+              <div className="bg-green-100 rounded-lg p-3 w-fit mb-4">
+                <BookOpen className="w-8 h-8 text-green-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Language Proficiency Support</h3>
+              <p className="text-gray-600 mb-4">IELTS/TOEFL preparation classes and ongoing language support to ensure academic success.</p>
+              <ul className="text-sm text-gray-500 space-y-1">
+                <li>• Free IELTS preparation courses</li>
+                <li>• Speaking practice sessions</li>
+                <li>• Academic English workshops</li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+              <div className="bg-purple-100 rounded-lg p-3 w-fit mb-4">
+                <Briefcase className="w-8 h-8 text-purple-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Career Development</h3>
+              <p className="text-gray-600 mb-4">Professional development programs including resume building, interview skills, and internship guidance.</p>
+              <ul className="text-sm text-gray-500 space-y-1">
+                <li>• CV/Resume writing workshops</li>
+                <li>• Mock interview sessions</li>
+                <li>• LinkedIn profile optimization</li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+              <div className="bg-orange-100 rounded-lg p-3 w-fit mb-4">
+                <Users className="w-8 h-8 text-orange-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Alumni Network</h3>
+              <p className="text-gray-600 mb-4">Connect with successful graduates in your destination country for mentorship and networking opportunities.</p>
+              <ul className="text-sm text-gray-500 space-y-1">
+                <li>• Alumni mentorship program</li>
+                <li>• Country-specific networking</li>
+                <li>• Career guidance sessions</li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+              <div className="bg-red-100 rounded-lg p-3 w-fit mb-4">
+                <Shield className="w-8 h-8 text-red-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Ongoing Support</h3>
+              <p className="text-gray-600 mb-4">24/7 support system throughout your academic journey with emergency assistance and academic guidance.</p>
+              <ul className="text-sm text-gray-500 space-y-1">
+                <li>• 24/7 emergency helpline</li>
+                <li>• Academic progress monitoring</li>
+                <li>• Mental health support</li>
+              </ul>
+            </div>
+
+            <div className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+              <div className="bg-indigo-100 rounded-lg p-3 w-fit mb-4">
+                <Award className="w-8 h-8 text-indigo-600" />
+              </div>
+              <h3 className="text-xl font-bold mb-3">Scholarship Assistance</h3>
+              <p className="text-gray-600 mb-4">Dedicated scholarship research and application support to reduce financial burden of international education.</p>
+              <ul className="text-sm text-gray-500 space-y-1">
+                <li>• Scholarship database access</li>
+                <li>• Application essay assistance</li>
+                <li>• Financial planning guidance</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 text-white">
+              <h3 className="text-2xl font-bold mb-4">Why Choose Our Career Preparation Program?</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="text-center">
+                  <div className="text-3xl font-bold mb-2">95%</div>
+                  <p className="text-sm opacity-90">Students successfully placed in top universities</p>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold mb-2">2000+</div>
+                  <p className="text-sm opacity-90">Students prepared for international careers</p>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl font-bold mb-2">24/7</div>
+                  <p className="text-sm opacity-90">Ongoing support throughout your journey</p>
                 </div>
               </div>
             </div>
