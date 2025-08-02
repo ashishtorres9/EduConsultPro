@@ -140,10 +140,10 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="outline" asChild>
-                <Link href="/auth">Student Portal</Link>
+                <Link href="/auth">Platform Login</Link>
               </Button>
               <Button asChild>
-                <Link href="/auth">Consultancy Login</Link>
+                <Link href="/demo">Request Demo</Link>
               </Button>
             </div>
           </div>
