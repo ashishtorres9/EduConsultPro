@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
 import { 
   GraduationCap, 
   Globe, 
@@ -21,7 +22,8 @@ import {
   MessageCircle,
   Star,
   ArrowRight,
-  Play
+  Play,
+  Clock
 } from 'lucide-react';
 import { Link } from 'wouter';
 
@@ -89,33 +91,33 @@ export default function LandingPage() {
   const services = [
     {
       icon: <Users className="w-8 h-8 text-blue-600" />,
-      title: 'Student Counseling',
-      description: 'Expert guidance for course and country selection based on your academic background and career goals.'
+      title: 'Unified Student Management',
+      description: 'Complete lifecycle management from inquiry to departure with synchronized consultancy and student portals.'
     },
     {
       icon: <FileText className="w-8 h-8 text-green-600" />,
-      title: 'Document Management',
-      description: 'Complete assistance with document preparation, verification, and submission processes.'
+      title: 'Document Hub',
+      description: 'Centralized document management where students upload and consultants verify with real-time status updates.'
     },
     {
       icon: <Plane className="w-8 h-8 text-purple-600" />,
-      title: 'Visa Processing',
-      description: 'End-to-end visa application support with high success rates and interview preparation.'
+      title: 'Visa Tracking System',
+      description: 'End-to-end visa application tracking visible to both consultants and students with automated notifications.'
     },
     {
       icon: <GraduationCap className="w-8 h-8 text-orange-600" />,
-      title: 'University Applications',
-      description: 'Strategic application submissions to top universities with scholarship opportunities.'
+      title: 'Application Pipeline',
+      description: 'Streamlined university applications with consultancy oversight and student self-service capabilities.'
     },
     {
-      icon: <DollarSign className="w-8 h-8 text-emerald-600" />,
-      title: 'Financial Planning',
-      description: 'Education loan assistance, scholarship guidance, and budget planning for studies abroad.'
+      icon: <MessageCircle className="w-8 h-8 text-emerald-600" />,
+      title: 'Communication Hub',
+      description: 'Integrated messaging between consultants and students with automated follow-ups and reminders.'
     },
     {
-      icon: <Globe className="w-8 h-8 text-red-600" />,
-      title: 'Pre-Departure Training',
-      description: 'Comprehensive orientation sessions covering culture, academics, and practical living tips.'
+      icon: <TrendingUp className="w-8 h-8 text-red-600" />,
+      title: 'Progress Analytics',
+      description: 'Real-time dashboards for consultants and progress tracking for students throughout their journey.'
     }
   ];
 
@@ -136,10 +138,10 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="outline" asChild>
-                <Link href="/auth">Login</Link>
+                <Link href="/auth">Student Portal</Link>
               </Button>
               <Button asChild>
-                <Link href="/auth">Get Started</Link>
+                <Link href="/auth">Consultancy Login</Link>
               </Button>
             </div>
           </div>
@@ -152,25 +154,25 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
               <Badge className="bg-blue-100 text-blue-800 mb-6">
-                🎓 Nepal's #1 Education Consultancy
+                🎓 Integrated Consultancy & Student Management Platform
               </Badge>
               <h1 className="text-5xl font-bold text-gray-900 mb-6 leading-tight">
-                Your Gateway to
-                <span className="text-blue-600"> Global Education</span>
+                Complete Education
+                <span className="text-blue-600"> Consultancy Platform</span>
               </h1>
               <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-                Transform your dreams into reality with our expert guidance. We've successfully placed 2,000+ Nepali students in top universities across Japan, Canada, Australia, and South Korea.
+                Unified platform for consultancies and students. Streamline your entire education journey from inquiry to departure with our comprehensive management system and student portal.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
                 <Button size="lg" className="text-lg px-8 py-4" asChild>
                   <Link href="/auth">
-                    Start Your Journey
+                    Access Platform
                     <ArrowRight className="w-5 h-5 ml-2" />
                   </Link>
                 </Button>
                 <Button variant="outline" size="lg" className="text-lg px-8 py-4">
                   <Play className="w-5 h-5 mr-2" />
-                  Watch Success Stories
+                  Platform Demo
                 </Button>
               </div>
               <div className="flex items-center space-x-8 text-sm text-gray-600">
@@ -292,9 +294,9 @@ export default function LandingPage() {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Our Complete Services</h2>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Platform Features</h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              From initial counseling to post-arrival support, we provide end-to-end services for your study abroad journey.
+              Comprehensive solution serving both consultancies and students with synchronized workflows and role-based access control.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -313,6 +315,120 @@ export default function LandingPage() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Synchronized Workflow Section */}
+      <section className="py-20 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Synchronized Student Journey</h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              See how the same student application process appears differently for consultancies and students, ensuring transparency and collaboration.
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            {/* Consultancy View */}
+            <div className="bg-white rounded-2xl shadow-lg p-8 border-2 border-blue-200">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="bg-blue-600 rounded-lg p-2">
+                  <Users className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Consultancy Dashboard View</h3>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="border-l-4 border-blue-600 pl-4 py-3 bg-blue-50 rounded-r-lg">
+                  <h4 className="font-semibold text-gray-900">Student: Rajesh Sharma</h4>
+                  <p className="text-sm text-gray-600">Status: Visa Application Stage</p>
+                  <div className="flex items-center mt-2 space-x-4">
+                    <Badge className="bg-yellow-100 text-yellow-800">Action Required</Badge>
+                    <span className="text-sm text-gray-500">Due: 2 days</span>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <span className="text-sm">Document Review</span>
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <span className="text-sm">Application Submitted</span>
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                    <span className="text-sm">Visa Interview Prep</span>
+                    <Clock className="w-5 h-5 text-yellow-600" />
+                  </div>
+                </div>
+                
+                <div className="bg-gray-100 p-3 rounded-lg">
+                  <h5 className="font-medium text-gray-900 mb-2">Quick Actions:</h5>
+                  <div className="flex space-x-2">
+                    <Button size="sm" variant="outline">Schedule Call</Button>
+                    <Button size="sm" variant="outline">Send Documents</Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Student View */}
+            <div className="bg-white rounded-2xl shadow-lg p-8 border-2 border-purple-200">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="bg-purple-600 rounded-lg p-2">
+                  <GraduationCap className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">Student Portal View</h3>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="border-l-4 border-purple-600 pl-4 py-3 bg-purple-50 rounded-r-lg">
+                  <h4 className="font-semibold text-gray-900">Welcome back, Rajesh!</h4>
+                  <p className="text-sm text-gray-600">Japan Application Progress: 75% Complete</p>
+                  <div className="mt-2">
+                    <Progress value={75} className="h-2" />
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                    <span className="text-sm">Documents Verified ✓</span>
+                    <span className="text-xs text-green-600">Approved</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                    <span className="text-sm">University Application ✓</span>
+                    <span className="text-xs text-green-600">Submitted</span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                    <span className="text-sm">Visa Interview Preparation</span>
+                    <span className="text-xs text-blue-600">In Progress</span>
+                  </div>
+                </div>
+                
+                <div className="bg-gray-100 p-3 rounded-lg">
+                  <h5 className="font-medium text-gray-900 mb-2">Next Steps:</h5>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• Practice interview questions</li>
+                    <li>• Complete medical checkup</li>
+                    <li>• Prepare financial documents</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="text-center mt-12">
+            <div className="bg-green-100 rounded-xl p-6 inline-block">
+              <div className="flex items-center space-x-3">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+                <div>
+                  <h4 className="font-semibold text-green-900">Perfect Synchronization</h4>
+                  <p className="text-green-700">Same data, different views - ensuring transparency and efficiency</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -353,14 +469,93 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Contact Section */}
+      {/* Dual Platform Access */}
       <section className="py-20 bg-gray-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-6">Choose Your Platform Access</h2>
+            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+              One platform, two experiences. Access as a consultancy for management or as a student for tracking your journey.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <div className="bg-blue-800 rounded-2xl p-8">
+              <div className="text-center mb-6">
+                <Users className="w-16 h-16 text-blue-300 mx-auto mb-4" />
+                <h3 className="text-2xl font-bold mb-2">Consultancy Portal</h3>
+                <p className="text-blue-200">Complete management system for education consultancies</p>
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Student lifecycle management</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>University partnership tracking</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Commission and revenue analytics</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Team collaboration tools</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Automated workflows</span>
+                </li>
+              </ul>
+              <Button className="w-full bg-white text-blue-800 hover:bg-gray-100" asChild>
+                <Link href="/auth">Access Consultancy Portal</Link>
+              </Button>
+            </div>
+            
+            <div className="bg-purple-800 rounded-2xl p-8">
+              <div className="text-center mb-6">
+                <GraduationCap className="w-16 h-16 text-purple-300 mx-auto mb-4" />
+                <h3 className="text-2xl font-bold mb-2">Student Portal</h3>
+                <p className="text-purple-200">Track your education journey from inquiry to departure</p>
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Application status tracking</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Document upload and management</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Visa progress monitoring</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Direct consultant communication</span>
+                </li>
+                <li className="flex items-center space-x-3">
+                  <CheckCircle className="w-5 h-5 text-green-400" />
+                  <span>Pre-departure resources</span>
+                </li>
+              </ul>
+              <Button className="w-full bg-white text-purple-800 hover:bg-gray-100" asChild>
+                <Link href="/auth">Access Student Portal</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section className="py-20 bg-gray-800 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <div>
-              <h2 className="text-4xl font-bold mb-6">Ready to Start Your Journey?</h2>
+              <h2 className="text-4xl font-bold mb-6">Get Platform Access</h2>
               <p className="text-xl text-gray-300 mb-8">
-                Book a free consultation with our expert counselors and take the first step towards your international education.
+                Join thousands of consultancies and students using our integrated platform for seamless education management.
               </p>
               <div className="space-y-4">
                 <div className="flex items-center space-x-3">
@@ -382,24 +577,24 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="bg-white rounded-2xl p-8 text-gray-900">
-              <h3 className="text-2xl font-bold mb-6">Book Free Consultation</h3>
+              <h3 className="text-2xl font-bold mb-6">Request Platform Access</h3>
               <div className="space-y-4">
-                <Input placeholder="Full Name" />
+                <Input placeholder="Organization/Full Name" />
                 <Input placeholder="Email Address" />
                 <Input placeholder="Phone Number" />
                 <select className="w-full p-3 rounded-lg border border-gray-300">
-                  <option value="">Select Service</option>
-                  <option value="counseling">Career Counseling</option>
-                  <option value="application">University Application</option>
-                  <option value="visa">Visa Assistance</option>
-                  <option value="scholarship">Scholarship Guidance</option>
+                  <option value="">I am a...</option>
+                  <option value="consultancy">Education Consultancy</option>
+                  <option value="student">Student</option>
+                  <option value="agent">Consultant/Agent</option>
+                  <option value="demo">Request Demo</option>
                 </select>
                 <textarea 
-                  placeholder="Tell us about your educational goals..."
+                  placeholder="Tell us about your requirements..."
                   className="w-full p-3 rounded-lg border border-gray-300 h-24 resize-none"
                 ></textarea>
                 <Button className="w-full bg-blue-600 hover:bg-blue-700 text-lg py-3">
-                  Book Free Consultation
+                  Request Access
                 </Button>
               </div>
             </div>
@@ -417,8 +612,8 @@ export default function LandingPage() {
               </div>
               <span className="text-xl font-bold text-white">EduConsult Pro</span>
             </div>
-            <p className="mb-4">Empowering Nepali students to achieve global education dreams since 2009</p>
-            <p className="text-sm">© 2024 EduConsult Pro. All rights reserved. | Nepal's Premier Education Consultancy</p>
+            <p className="mb-4">Comprehensive platform connecting consultancies and students for seamless education management</p>
+            <p className="text-sm">© 2024 EduConsult Pro. All rights reserved. | Integrated Consultancy & Student Management Platform</p>
           </div>
         </div>
       </footer>

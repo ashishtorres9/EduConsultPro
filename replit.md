@@ -2,7 +2,32 @@
 
 ## Overview
 
-This application is a comprehensive education consultancy management system for the Nepali market. It helps consultancies manage the complete student lifecycle, university partnerships, visa applications, document management, and reporting. The system supports students seeking education abroad in key destination countries (Japan, Korea, Canada, Australia, USA, UK, Germany, New Zealand) and includes Nepal-specific compliance features, currency support (NPR), local communication preferences (SMS/WhatsApp), and integration with Nepal's education ecosystem. The project aims to incorporate successful features from international platforms like Meritto, Agentcis, and SwiftAMS, and enhance them with AI and automation capabilities for improved efficiency and insights.
+This application is a comprehensive dual-purpose platform serving both as an education consultancy management system AND a student portal for the Nepali market. The unified platform provides synchronized workflows where consultancies manage the complete student lifecycle while students actively track their progress through an integrated portal. The system supports students seeking education abroad in key destination countries (Japan, Korea, Canada, Australia, USA, UK, Germany, New Zealand) with role-based access control ensuring consultancies and students see appropriate information. Features include Nepal-specific compliance, currency support (NPR), local communication preferences (SMS/WhatsApp), and integration with Nepal's education ecosystem. The project incorporates successful features from international platforms like Meritto, Agentcis, and SwiftAMS, enhanced with AI and automation capabilities for improved efficiency and insights.
+
+## Dual-Purpose Architecture
+
+### Consultancy Portal
+- Complete student lifecycle management
+- University partnership tracking  
+- Commission and revenue analytics
+- Team collaboration tools
+- Automated workflows and notifications
+- Document verification and processing
+
+### Student Portal
+- Application status tracking
+- Document upload and management
+- Visa progress monitoring
+- Direct consultant communication
+- Pre-departure resources
+- Personal dashboard with journey timeline
+
+### Synchronized Processes
+- Real-time status updates between consultancy and student views
+- Role-based access control (admin, consultant, student)
+- Unified document management with consultancy oversight
+- Integrated communication hub
+- Shared application pipeline with different access levels
 
 ## User Preferences
 
