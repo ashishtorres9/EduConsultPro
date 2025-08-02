@@ -8,6 +8,7 @@ import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
+import LandingPage from "@/pages/landing";
 import NepalStudents from "@/pages/nepal-students";
 import Students from "@/pages/students";
 import Universities from "@/pages/universities";
@@ -26,7 +27,7 @@ import MobileDashboard from "@/pages/mobile-dashboard";
 function Router() {
   return (
     <Switch>
-      <ProtectedRoute path="/" component={Dashboard} />
+      <ProtectedRoute path="/dashboard" component={Dashboard} />
       <ProtectedRoute path="/students" component={NepalStudents} />
       <ProtectedRoute path="/universities" component={Universities} />
       <ProtectedRoute path="/applications" component={Applications} />
@@ -41,6 +42,7 @@ function Router() {
       <ProtectedRoute path="/leads" component={LeadsPage} />
       <ProtectedRoute path="/mobile-dashboard" component={MobileDashboard} />
       <Route path="/auth" component={AuthPage} />
+      <Route path="/" component={LandingPage} />
       <Route component={NotFound} />
     </Switch>
   );
