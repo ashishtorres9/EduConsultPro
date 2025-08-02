@@ -71,6 +71,89 @@ export class EmailService {
     });
   }
 
+  // Demo request notification for sales team
+  async sendDemoRequestNotification(demoRequest: any): Promise<boolean> {
+    const salesEmail = 'sales@educonsult.np'; // Configure your sales team email
+    const subject = `🎯 New Demo Request from ${demoRequest.organizationName}`;
+    
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #2563eb;">EduConsult Pro - New Demo Request</h2>
+        
+        <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; border-left: 4px solid #2563eb;">
+          <h3 style="color: #1e40af; margin-top: 0;">📋 Demo Request Details</h3>
+          
+          <p><strong>Organization:</strong> ${demoRequest.organizationName}</p>
+          <p><strong>Type:</strong> ${demoRequest.organizationType === 'consultancy' ? 'Education Consultancy' : 'Consultant/Agent'}</p>
+          <p><strong>Contact Person:</strong> ${demoRequest.contactPerson}</p>
+          <p><strong>Email:</strong> ${demoRequest.email}</p>
+          <p><strong>Phone:</strong> ${demoRequest.phone}</p>
+          <p><strong>Location:</strong> ${demoRequest.location}</p>
+          <p><strong>Current Students/Month:</strong> ${demoRequest.currentStudents || 'Not specified'}</p>
+        </div>
+        
+        ${demoRequest.destinationCountries?.length ? `
+        <div style="background-color: #f0f9ff; padding: 15px; border-radius: 8px; margin: 20px 0;">
+          <h4 style="color: #0369a1; margin-top: 0;">🌍 Target Countries</h4>
+          <p>${demoRequest.destinationCountries.join(', ')}</p>
+        </div>
+        ` : ''}
+        
+        ${demoRequest.features?.length ? `
+        <div style="background-color: #f0fdf4; padding: 15px; border-radius: 8px; margin: 20px 0;">
+          <h4 style="color: #166534; margin-top: 0;">⭐ Features of Interest</h4>
+          <ul style="margin-bottom: 0;">
+            ${demoRequest.features.map((feature: string) => `<li>${feature}</li>`).join('')}
+          </ul>
+        </div>
+        ` : ''}
+        
+        <div style="background-color: ${demoRequest.studentPortal ? '#fef3c7' : '#f3f4f6'}; padding: 15px; border-radius: 8px; margin: 20px 0;">
+          <h4 style="color: ${demoRequest.studentPortal ? '#d97706' : '#374151'}; margin-top: 0;">👥 Student Portal</h4>
+          <p style="margin-bottom: 0;">${demoRequest.studentPortal ? '✅ Interested in Student Portal feature' : '❌ Not interested in Student Portal'}</p>
+        </div>
+        
+        <div style="background-color: #f1f5f9; padding: 15px; border-radius: 8px; margin: 20px 0;">
+          <h4 style="color: #475569; margin-top: 0;">🎯 Demo Preference</h4>
+          <p style="margin-bottom: 0;"><strong>${demoRequest.preferredDemo === 'online' ? '💻 Online Demo (Zoom/Teams)' : demoRequest.preferredDemo === 'onsite' ? '🏢 On-site Demo (Kathmandu)' : '🎮 Free Trial Access (30 days)'}</strong></p>
+        </div>
+        
+        ${demoRequest.requirements ? `
+        <div style="background-color: #fffbeb; padding: 15px; border-radius: 8px; margin: 20px 0;">
+          <h4 style="color: #d97706; margin-top: 0;">💡 Specific Requirements</h4>
+          <p style="margin-bottom: 0;">${demoRequest.requirements}</p>
+        </div>
+        ` : ''}
+        
+        <div style="background-color: #ef4444; color: white; padding: 15px; border-radius: 8px; margin: 20px 0; text-align: center;">
+          <h3 style="margin: 0;">⚡ Action Required</h3>
+          <p style="margin: 10px 0 0 0;">Contact this prospect within 24 hours for best conversion rates!</p>
+        </div>
+        
+        <p><strong>Next Steps:</strong></p>
+        <ol>
+          <li>Call ${demoRequest.contactPerson} at ${demoRequest.phone}</li>
+          <li>Schedule ${demoRequest.preferredDemo} demo session</li>
+          <li>Prepare customized demo focusing on selected features</li>
+          <li>Follow up within 24-48 hours of demo</li>
+        </ol>
+        
+        <hr style="border: 1px solid #e5e7eb; margin-top: 30px;">
+        <p style="font-size: 12px; color: #6b7280;">
+          Demo request submitted at: ${new Date(demoRequest.createdAt).toLocaleString()}<br>
+          EduConsult Pro - B2B Lead Generation System
+        </p>
+      </div>
+    `;
+
+    return await this.sendEmail({
+      to: salesEmail,
+      from: this.fromEmail,
+      subject,
+      html
+    });
+  }
+
   // Visa approval congratulations
   async sendVisaApproval(studentEmail: string, studentName: string, country: string): Promise<boolean> {
     const subject = `🎉 Congratulations! Your ${country} Visa is Approved`;

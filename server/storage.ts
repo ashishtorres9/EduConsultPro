@@ -1,13 +1,14 @@
 import { 
   users, clients, projects, tasks, timeEntries, reports, 
   knowledgeArticles, notifications, comments, projectTeamMembers,
-  students, universities, leads, leadActivities,
+  students, universities, leads, leadActivities, demoRequests,
   type User, type InsertUser, type Client, type InsertClient,
   type Project, type InsertProject, type Task, type InsertTask,
   type TimeEntry, type InsertTimeEntry, type Report, type InsertReport,
   type KnowledgeArticle, type InsertKnowledgeArticle,
   type Notification, type InsertNotification, type Comment, type InsertComment,
-  type Lead, type InsertLead, type LeadActivity, type InsertLeadActivity
+  type Lead, type InsertLead, type LeadActivity, type InsertLeadActivity,
+  type DemoRequest, type InsertDemoRequest
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or } from "drizzle-orm";
@@ -87,6 +88,12 @@ export interface IStorage {
   getLeadActivities(leadId: string): Promise<LeadActivity[]>;
   createLeadActivity(activity: InsertLeadActivity): Promise<LeadActivity>;
   getLeadStats(): Promise<any>;
+
+  // Demo request methods - B2B marketing lead generation
+  getDemoRequests(): Promise<DemoRequest[]>;
+  getDemoRequest(id: string): Promise<DemoRequest | undefined>;
+  createDemoRequest(demoRequest: InsertDemoRequest): Promise<DemoRequest>;
+  updateDemoRequest(id: string, demoRequest: Partial<InsertDemoRequest>): Promise<DemoRequest>;
 
   // Session store
   sessionStore: session.Store;
@@ -577,6 +584,49 @@ export class DatabaseStorage implements IStorage {
         qualificationRate: 0,
         conversionRate: 0,
       };
+    }
+  }
+
+  // Demo request methods implementation
+  async getDemoRequests(): Promise<DemoRequest[]> {
+    try {
+      return await db.select().from(demoRequests).orderBy(desc(demoRequests.createdAt));
+    } catch (error) {
+      console.error("Error fetching demo requests:", error);
+      return [];
+    }
+  }
+
+  async getDemoRequest(id: string): Promise<DemoRequest | undefined> {
+    try {
+      const [demoRequest] = await db.select().from(demoRequests).where(eq(demoRequests.id, id));
+      return demoRequest || undefined;
+    } catch (error) {
+      console.error("Error fetching demo request:", error);
+      return undefined;
+    }
+  }
+
+  async createDemoRequest(insertDemoRequest: InsertDemoRequest): Promise<DemoRequest> {
+    try {
+      const [demoRequest] = await db.insert(demoRequests).values(insertDemoRequest).returning();
+      return demoRequest;
+    } catch (error) {
+      console.error("Error creating demo request:", error);
+      throw error;
+    }
+  }
+
+  async updateDemoRequest(id: string, updateDemoRequest: Partial<InsertDemoRequest>): Promise<DemoRequest> {
+    try {
+      const [demoRequest] = await db.update(demoRequests)
+        .set(updateDemoRequest)
+        .where(eq(demoRequests.id, id))
+        .returning();
+      return demoRequest;
+    } catch (error) {
+      console.error("Error updating demo request:", error);
+      throw error;
     }
   }
 }

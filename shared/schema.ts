@@ -19,6 +19,7 @@ export const paymentTypeEnum = pgEnum("payment_type", ["consultation", "applicat
 export const leadStatusEnum = pgEnum("lead_status", ["new", "contacted", "qualified", "proposal_sent", "negotiating", "won", "lost", "nurturing"]);
 export const leadSourceEnum = pgEnum("lead_source", ["website", "facebook", "instagram", "google_ads", "education_fair", "referral", "walk_in", "phone_call", "email", "whatsapp"]);
 export const leadPriorityEnum = pgEnum("lead_priority", ["low", "medium", "high", "urgent"]);
+export const demoTypeEnum = pgEnum("demo_type", ["online", "onsite", "trial"]);
 
 // Users table - Enhanced for Nepal education consultancy
 export const users: any = pgTable("users", {
@@ -174,6 +175,29 @@ export const comments: any = pgTable("comments", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Demo Requests table - For B2B marketing lead generation
+export const demoRequests = pgTable("demo_requests", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizationType: text("organization_type").notNull().default("consultancy"), // consultancy or agent
+  organizationName: text("organization_name").notNull(),
+  contactPerson: text("contact_person").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  location: text("location").notNull(),
+  currentStudents: text("current_students"),
+  destinationCountries: text("destination_countries").array(),
+  features: text("features").array(),
+  studentPortal: boolean("student_portal").default(false),
+  requirements: text("requirements"),
+  preferredDemo: demoTypeEnum("preferred_demo").default("online"),
+  status: leadStatusEnum("status").default("new"),
+  followUpDate: date("follow_up_date"),
+  assignedTo: uuid("assigned_to").references(() => users.id),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations: any = relations(users, ({ many }) => ({
   clientProfile: many(clients),
@@ -290,6 +314,12 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
   updatedAt: true,
 });
 
+export const insertDemoRequestSchema = createInsertSchema(demoRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -309,6 +339,8 @@ export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
+export type DemoRequest = typeof demoRequests.$inferSelect;
+export type InsertDemoRequest = z.infer<typeof insertDemoRequestSchema>;
 
 // Education-specific tables for Nepal consultancy features
 

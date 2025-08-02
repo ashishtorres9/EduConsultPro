@@ -6,7 +6,7 @@ import { requireAuth, requireAdmin, requireConsultantOrAdmin } from "./middlewar
 import { 
   insertClientSchema, insertProjectSchema, insertTaskSchema, 
   insertTimeEntrySchema, insertReportSchema, insertKnowledgeArticleSchema,
-  insertNotificationSchema, insertCommentSchema
+  insertNotificationSchema, insertCommentSchema, insertDemoRequestSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -536,6 +536,57 @@ Session Summary:
     } catch (error) {
       console.error("Test notification error:", error);
       res.status(500).json({ error: "Failed to send test notification" });
+    }
+  });
+
+  // Demo Request routes - Public endpoint for marketing lead generation
+  app.post("/api/demo-request", async (req, res) => {
+    try {
+      const validatedData = insertDemoRequestSchema.parse(req.body);
+      const demoRequest = await storage.createDemoRequest(validatedData);
+      
+      // Send notification to sales team (optional)
+      try {
+        const { emailService } = await import('./services/emailService.js');
+        await emailService.sendDemoRequestNotification(demoRequest);
+      } catch (emailError) {
+        console.error("Failed to send demo request notification:", emailError);
+        // Don't fail the request if email fails
+      }
+      
+      res.status(201).json({ 
+        success: true, 
+        message: "Demo request submitted successfully",
+        id: demoRequest.id 
+      });
+    } catch (error) {
+      console.error("Demo request error:", error);
+      res.status(400).json({ 
+        success: false, 
+        message: "Failed to submit demo request" 
+      });
+    }
+  });
+
+  // Get demo requests - Admin only
+  app.get("/api/demo-requests", requireAdmin, async (req, res) => {
+    try {
+      const demoRequests = await storage.getDemoRequests();
+      res.json(demoRequests);
+    } catch (error) {
+      console.error("Failed to fetch demo requests:", error);
+      res.status(500).json({ error: "Failed to fetch demo requests" });
+    }
+  });
+
+  // Update demo request status - Admin only
+  app.put("/api/demo-requests/:id", requireAdmin, async (req, res) => {
+    try {
+      const demoRequest = await storage.updateDemoRequest(req.params.id, req.body);
+      res.json(demoRequest);
+    } catch (error) {
+      console.error("Failed to update demo request:", error);
+      res.status(400).json({ error: "Failed to update demo request" });
     }
   });
 

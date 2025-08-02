@@ -9,6 +9,7 @@ import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import LandingPage from "@/pages/landing";
+import DemoRequestPage from "@/pages/demo-request";
 import NepalStudents from "@/pages/nepal-students";
 import Students from "@/pages/students";
 import Universities from "@/pages/universities";
@@ -42,6 +43,7 @@ function Router() {
       <ProtectedRoute path="/leads" component={LeadsPage} />
       <ProtectedRoute path="/mobile-dashboard" component={MobileDashboard} />
       <Route path="/auth" component={AuthPage} />
+      <Route path="/demo" component={DemoRequestPage} />
       <Route path="/" component={LandingPage} />
       <Route component={NotFound} />
     </Switch>
