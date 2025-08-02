@@ -552,52 +552,56 @@ export default function LandingPage() {
       {/* Contact Section */}
       <section className="py-20 bg-gray-800 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <div>
-              <h2 className="text-4xl font-bold mb-6">Get Platform Access</h2>
-              <p className="text-xl text-gray-300 mb-8">
-                Join thousands of consultancies and students using our integrated platform for seamless education management.
-              </p>
-              <div className="space-y-4">
-                <div className="flex items-center space-x-3">
-                  <MapPin className="w-6 h-6 text-blue-400" />
-                  <span>New Baneshwor, Kathmandu, Nepal</span>
+          <div className="text-center max-w-4xl mx-auto">
+            <h2 className="text-4xl font-bold mb-6">Contact EduConsult Pro</h2>
+            <p className="text-xl text-gray-300 mb-12">
+              Ready to transform your education consultancy operations? Get in touch with our team today.
+            </p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div className="text-center">
+                <div className="bg-blue-600 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                  <MapPin className="w-8 h-8 text-white" />
                 </div>
-                <div className="flex items-center space-x-3">
-                  <Phone className="w-6 h-6 text-blue-400" />
-                  <span>+977-1-4782945, +977-9851234567</span>
+                <h3 className="font-semibold mb-2">Location</h3>
+                <p className="text-gray-300">New Baneshwor<br/>Kathmandu, Nepal</p>
+              </div>
+              
+              <div className="text-center">
+                <div className="bg-green-600 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                  <Phone className="w-8 h-8 text-white" />
                 </div>
-                <div className="flex items-center space-x-3">
-                  <Mail className="w-6 h-6 text-blue-400" />
-                  <span>info@educonsultpro.com</span>
+                <h3 className="font-semibold mb-2">Phone</h3>
+                <p className="text-gray-300">+977-1-4782945<br/>+977-9851234567</p>
+              </div>
+              
+              <div className="text-center">
+                <div className="bg-purple-600 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                  <Mail className="w-8 h-8 text-white" />
                 </div>
-                <div className="flex items-center space-x-3">
-                  <Calendar className="w-6 h-6 text-blue-400" />
-                  <span>Mon-Fri: 9AM-6PM, Sat: 9AM-4PM</span>
+                <h3 className="font-semibold mb-2">Email</h3>
+                <p className="text-gray-300">info@educonsultpro.com</p>
+              </div>
+              
+              <div className="text-center">
+                <div className="bg-orange-600 rounded-full p-4 w-16 h-16 mx-auto mb-4">
+                  <Calendar className="w-8 h-8 text-white" />
                 </div>
+                <h3 className="font-semibold mb-2">Hours</h3>
+                <p className="text-gray-300">Mon-Fri: 9AM-6PM<br/>Sat: 9AM-4PM</p>
               </div>
             </div>
-            <div className="bg-white rounded-2xl p-8 text-gray-900">
-              <h3 className="text-2xl font-bold mb-6">Request Platform Access</h3>
-              <div className="space-y-4">
-                <Input placeholder="Organization/Full Name" />
-                <Input placeholder="Email Address" />
-                <Input placeholder="Phone Number" />
-                <select className="w-full p-3 rounded-lg border border-gray-300">
-                  <option value="">I am a...</option>
-                  <option value="consultancy">Education Consultancy</option>
-                  <option value="student">Student</option>
-                  <option value="agent">Consultant/Agent</option>
-                  <option value="demo">Request Demo</option>
-                </select>
-                <textarea 
-                  placeholder="Tell us about your requirements..."
-                  className="w-full p-3 rounded-lg border border-gray-300 h-24 resize-none"
-                ></textarea>
-                <Button className="w-full bg-blue-600 hover:bg-blue-700 text-lg py-3">
-                  Request Access
-                </Button>
-              </div>
+            
+            <div className="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" className="bg-blue-600 hover:bg-blue-700" asChild>
+                <Link href="/demo">
+                  Request Demo
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Link>
+              </Button>
+              <Button variant="outline" size="lg" className="border-white text-white hover:bg-white hover:text-gray-900" asChild>
+                <Link href="/auth">Platform Login</Link>
+              </Button>
             </div>
           </div>
         </div>
