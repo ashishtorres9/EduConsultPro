@@ -8,8 +8,8 @@ export const USER_ROLES = {
 export const NEPAL_DISTRICTS = [
   'Kathmandu', 'Lalitpur', 'Bhaktapur', 'Chitwan', 'Kaski', 'Rupandehi',
   'Morang', 'Jhapa', 'Sunsari', 'Kailali', 'Kanchanpur', 'Dang',
-  'Banke', 'Bardiya', 'Siraha', 'Saptari', 'Dhanusha', 'Mahottari',
-  'Sarlahi', 'Rautahat', 'Bara', 'Parsa', 'Nawalparasi', 'Kapilvastu',
+  'Banke', 'Bardiya', 'Siraha', 'Saptari', 'Dhanusha', 
+   'Rautahat', 'Bara', 'Parsa', 'Nawalparasi', 'Kapilvastu',
   'Arghakhanchi', 'Gulmi', 'Palpa', 'Syangja', 'Parbat', 'Baglung',
   'Myagdi', 'Mustang', 'Manang', 'Lamjung', 'Tanahun', 'Gorkha',
   'Dhading', 'Nuwakot', 'Rasuwa', 'Sindhupalchok', 'Kavrepalanchok',

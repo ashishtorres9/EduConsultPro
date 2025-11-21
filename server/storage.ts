@@ -379,12 +379,94 @@ export class DatabaseStorage implements IStorage {
 
   async createStudent(studentData: any): Promise<any> {
     try {
-      const [newStudent] = await db.insert(students).values({
-        ...studentData,
-        id: crypto.randomUUID(),
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      }).returning();
+      let userId: string | undefined = undefined;
+
+      // Create user if username and password are provided
+      if (studentData.username && studentData.password) {
+        const { scrypt, randomBytes } = await import("crypto");
+        const { promisify } = await import("util");
+        const scryptAsync = promisify(scrypt);
+
+        const hashPassword = async (password: string) => {
+          const salt = randomBytes(16).toString("hex");
+          const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+          return `${buf.toString("hex")}.${salt}`;
+        };
+
+        // Check if username already exists
+        const existingUser = await this.getUserByUsername(studentData.username);
+        if (existingUser) {
+          throw new Error("Username already exists");
+        }
+
+        // Check if email already exists
+        const existingEmail = await this.getUserByEmail(studentData.email);
+        if (existingEmail) {
+          throw new Error("Email already exists");
+        }
+
+        // Create user with role 'client' (students are clients)
+        const hashedPassword = await hashPassword(studentData.password);
+        const newUser = await this.createUser({
+          username: studentData.username,
+          email: studentData.email,
+          password: hashedPassword,
+          firstName: studentData.firstName,
+          lastName: studentData.lastName,
+          role: "client",
+          phone: studentData.phone || null,
+        });
+        userId = newUser.id;
+      }
+
+      // Map form fields to schema fields (handles both simple and Nepal student forms)
+      const mappedData: any = {
+        userId: userId,
+        firstName: studentData.firstName,
+        lastName: studentData.lastName,
+        email: studentData.email,
+        phone: studentData.phone || "",
+        whatsappNumber: studentData.whatsappNumber || null,
+        dateOfBirth: studentData.dateOfBirth || null,
+        gender: studentData.gender || null,
+        citizenship: studentData.citizenship || "Nepali",
+        citizenshipNumber: studentData.citizenshipNumber || null,
+        passportNumber: studentData.passportNumber || null,
+        passportExpiry: studentData.passportExpiry || null,
+        passportIssueDate: studentData.passportIssueDate || null,
+        permanentAddress: studentData.permanentAddress || null,
+        temporaryAddress: studentData.temporaryAddress || null,
+        district: studentData.district || null,
+        province: studentData.province || null,
+        municipality: studentData.municipality || null,
+        wardNumber: studentData.wardNumber || null,
+        emergencyContact: studentData.emergencyContact || null,
+        emergencyPhone: studentData.emergencyPhone || null,
+        emergencyRelation: studentData.emergencyRelation || null,
+        preferredCountries: studentData.preferredCountries || [],
+        academicLevel: studentData.academicLevel || null,
+        intakePreference: studentData.intakePreference || null,
+        budgetRangeNPR: studentData.budgetRangeNPR || studentData.budget || null,
+        budgetRangeUSD: studentData.budgetRangeUSD || null,
+        englishProficiency: studentData.englishProficiency || null,
+        ieltsScore: studentData.ieltsScore ? parseFloat(studentData.ieltsScore) : null,
+        toeflScore: studentData.toeflScore ? parseFloat(studentData.toeflScore) : null,
+        pteScore: studentData.pteScore ? parseFloat(studentData.pteScore) : null,
+        workExperience: studentData.workExperience || null,
+        fatherName: studentData.fatherName || null,
+        motherName: studentData.motherName || null,
+        fatherOccupation: studentData.fatherOccupation || null,
+        motherOccupation: studentData.motherOccupation || null,
+        familyIncome: studentData.familyIncome || null,
+        maritalStatus: studentData.maritalStatus || null,
+        leadSource: studentData.leadSource || null,
+        referredBy: studentData.referredBy || null,
+        highSchoolName: studentData.highSchoolName || null,
+        currentStatus: studentData.currentStatus || "inquiry",
+        notes: studentData.notes || studentData.previousEducation || null,
+      };
+
+      const [newStudent] = await db.insert(students).values(mappedData).returning();
       return newStudent;
     } catch (error) {
       console.error("Error creating student:", error);

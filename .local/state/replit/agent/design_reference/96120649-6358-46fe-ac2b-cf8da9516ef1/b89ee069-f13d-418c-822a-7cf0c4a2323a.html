@@ -1,0 +1,875 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConsultPro - Consultancy Management Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1565C0',
+                        'primary-dark': '#0D47A1',
+                        'primary-light': '#1976D2',
+                        secondary: '#424242',
+                        accent: '#FF7043',
+                        success: '#388E3C',
+                        warning: '#F57C00',
+                        error: '#D32F2F',
+                        'gray-50': '#FAFAFA',
+                        'gray-100': '#F5F5F5',
+                        'gray-200': '#E0E0E0',
+                        'gray-600': '#757575'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-inter text-gray-800">
+    
+    <!-- @COMPONENT: LoginPage -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary to-primary-dark">
+        <div class="max-w-md w-full mx-4">
+            <div class="bg-white rounded-2xl shadow-2xl p-8">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-white text-2xl"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-900">ConsultPro</h1>
+                    <p class="text-gray-600 mt-2">Professional Consultancy Management</p>
+                </div>
+                
+                <form class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                        <input type="email" data-bind="email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" placeholder="consultant@company.com">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" data-bind="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors" placeholder="••••••••">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                        <select data-bind="role" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-colors">
+                            <option value="consultant">Consultant</option>
+                            <option value="admin">Admin</option>
+                            <option value="client">Client</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" data-event="click:handleLogin" class="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition-colors focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                        Sign In
+                    </button>
+                    
+                    <div class="text-center">
+                        <button type="button" class="text-primary hover:text-primary-dark font-medium">Forgot Password?</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginPage -->
+
+    <!-- @COMPONENT: MainApplication -->
+    <div id="mainApp" class="hidden min-h-screen bg-gray-50">
+        
+        <!-- @COMPONENT: Sidebar -->
+        <div class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out z-30">
+            <div class="flex items-center px-6 py-4 border-b border-gray-200">
+                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                    <i class="fas fa-chart-line text-white text-lg"></i>
+                </div>
+                <span class="ml-3 text-xl font-bold text-gray-900">ConsultPro</span>
+            </div>
+            
+            <nav class="mt-6">
+                <div class="px-3">
+                    <a href="#" class="flex items-center px-3 py-3 text-primary bg-primary/10 rounded-lg font-medium">
+                        <i class="fas fa-home w-5 h-5"></i>
+                        <span class="ml-3">Dashboard</span>
+                    </a>
+                    
+                    <a href="#" class="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg mt-1 transition-colors">
+                        <i class="fas fa-users w-5 h-5"></i>
+                        <span class="ml-3">Clients</span>
+                    </a>
+                    
+                    <a href="#" class="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg mt-1 transition-colors">
+                        <i class="fas fa-project-diagram w-5 h-5"></i>
+                        <span class="ml-3">Projects</span>
+                    </a>
+                    
+                    <a href="#" class="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg mt-1 transition-colors">
+                        <i class="fas fa-clock w-5 h-5"></i>
+                        <span class="ml-3">Time Tracking</span>
+                    </a>
+                    
+                    <a href="#" class="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg mt-1 transition-colors">
+                        <i class="fas fa-chart-bar w-5 h-5"></i>
+                        <span class="ml-3">Analytics</span>
+                    </a>
+                    
+                    <a href="#" class="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg mt-1 transition-colors">
+                        <i class="fas fa-file-alt w-5 h-5"></i>
+                        <span class="ml-3">Reports</span>
+                    </a>
+                    
+                    <a href="#" class="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg mt-1 transition-colors">
+                        <i class="fas fa-book w-5 h-5"></i>
+                        <span class="ml-3">Knowledge Base</span>
+                    </a>
+                </div>
+                
+                <div class="border-t border-gray-200 mt-6 pt-6 px-3">
+                    <a href="#" class="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors">
+                        <i class="fas fa-cog w-5 h-5"></i>
+                        <span class="ml-3">Settings</span>
+                    </a>
+                    
+                    <a href="#" class="flex items-center px-3 py-3 text-gray-600 hover:text-primary hover:bg-gray-100 rounded-lg mt-1 transition-colors">
+                        <i class="fas fa-sign-out-alt w-5 h-5"></i>
+                        <span class="ml-3">Logout</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <div class="lg:ml-64">
+            <!-- @COMPONENT: TopBar -->
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <button class="lg:hidden text-gray-500 hover:text-gray-700 mr-4">
+                                <i class="fas fa-bars text-xl"></i>
+                            </button>
+                            <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <button class="relative text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-bell text-xl"></i>
+                                <span class="absolute -top-1 -right-1 w-4 h-4 bg-accent text-white text-xs rounded-full flex items-center justify-center">3</span>
+                            </button>
+                            
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                    <span class="text-white text-sm font-medium" data-bind="user.initials">JD</span>
+                                </div>
+                                <span class="text-gray-700 font-medium" data-bind="user.name">John Doe</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: TopBar -->
+
+            <!-- @COMPONENT: DashboardContent -->
+            <main class="p-6">
+                <!-- @COMPONENT: StatsCards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600 font-medium">Active Projects</p>
+                                <p class="text-3xl font-bold text-gray-900 mt-1" data-bind="stats.activeProjects">12</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-project-diagram text-primary text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-success text-sm font-medium">+8%</span>
+                            <span class="text-gray-600 text-sm ml-2">from last month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600 font-medium">Total Clients</p>
+                                <p class="text-3xl font-bold text-gray-900 mt-1" data-bind="stats.totalClients">34</p>
+                            </div>
+                            <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-users text-accent text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-success text-sm font-medium">+15%</span>
+                            <span class="text-gray-600 text-sm ml-2">from last month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600 font-medium">Hours This Month</p>
+                                <p class="text-3xl font-bold text-gray-900 mt-1" data-bind="stats.hoursThisMonth">156</p>
+                            </div>
+                            <div class="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-clock text-success text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-warning text-sm font-medium">-3%</span>
+                            <span class="text-gray-600 text-sm ml-2">from last month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600 font-medium">Revenue</p>
+                                <p class="text-3xl font-bold text-gray-900 mt-1" data-bind="stats.revenue">$48,200</p>
+                            </div>
+                            <div class="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-dollar-sign text-success text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-success text-sm font-medium">+22%</span>
+                            <span class="text-gray-600 text-sm ml-2">from last month</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: StatsCards -->
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- @COMPONENT: RecentProjects -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-semibold text-gray-900">Recent Projects</h3>
+                                <button class="text-primary hover:text-primary-dark font-medium text-sm">View All</button>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <!-- @MAP: projects.map(project => ( -->
+                            <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-briefcase text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900" data-bind="project.name">Digital Strategy for TechCorp</p>
+                                        <p class="text-sm text-gray-600" data-bind="project.client">TechCorp Inc.</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-flex px-2 py-1 text-xs font-medium bg-success/10 text-success rounded-full">In Progress</span>
+                                    <p class="text-sm text-gray-600 mt-1" data-bind="project.deadline">Due: Dec 15</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-accent/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-chart-bar text-accent"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900" data-bind="project.name">Market Analysis Report</p>
+                                        <p class="text-sm text-gray-600" data-bind="project.client">Global Ventures</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-flex px-2 py-1 text-xs font-medium bg-warning/10 text-warning rounded-full">Review</span>
+                                    <p class="text-sm text-gray-600 mt-1" data-bind="project.deadline">Due: Dec 20</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-success/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-cogs text-success"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900" data-bind="project.name">Process Optimization</p>
+                                        <p class="text-sm text-gray-600" data-bind="project.client">Manufacturing Co.</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-flex px-2 py-1 text-xs font-medium bg-gray-100 text-gray-600 rounded-full">Not Started</span>
+                                    <p class="text-sm text-gray-600 mt-1" data-bind="project.deadline">Due: Jan 10</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: RecentProjects -->
+
+                    <!-- @COMPONENT: TimeTrackingWidget -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Today's Time Tracking</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-center mb-6">
+                                <div class="text-4xl font-bold text-primary mb-2" data-bind="timeTracking.today">7h 32m</div>
+                                <p class="text-gray-600">Total time today</p>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-primary rounded-full"></div>
+                                        <span class="text-gray-700" data-bind="task.name">Client Meeting - TechCorp</span>
+                                    </div>
+                                    <span class="text-gray-600 font-medium" data-bind="task.duration">2h 15m</span>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-accent rounded-full"></div>
+                                        <span class="text-gray-700" data-bind="task.name">Market Research</span>
+                                    </div>
+                                    <span class="text-gray-600 font-medium" data-bind="task.duration">3h 20m</span>
+                                </div>
+                                
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-success rounded-full"></div>
+                                        <span class="text-gray-700" data-bind="task.name">Report Writing</span>
+                                    </div>
+                                    <span class="text-gray-600 font-medium" data-bind="task.duration">1h 57m</span>
+                                </div>
+                            </div>
+                            
+                            <button class="w-full mt-6 bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition-colors" data-event="click:startTimer">
+                                <i class="fas fa-play mr-2"></i>Start Timer
+                            </button>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: TimeTrackingWidget -->
+                </div>
+
+                <!-- @COMPONENT: TasksAndNotifications -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- @COMPONENT: UpcomingTasks -->
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-semibold text-gray-900">Upcoming Tasks</h3>
+                                <button class="text-primary hover:text-primary-dark font-medium text-sm">Add Task</button>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <!-- @MAP: tasks.map(task => ( -->
+                            <div class="flex items-start space-x-4 py-4 border-b border-gray-100 last:border-b-0">
+                                <input type="checkbox" class="mt-1 rounded border-gray-300 text-primary focus:ring-primary">
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-gray-900" data-bind="task.title">Prepare client presentation</h4>
+                                    <p class="text-sm text-gray-600 mt-1" data-bind="task.description">Create slides for quarterly review meeting with TechCorp</p>
+                                    <div class="flex items-center space-x-4 mt-2">
+                                        <span class="text-xs text-gray-500" data-bind="task.project">TechCorp Project</span>
+                                        <span class="text-xs text-accent font-medium" data-bind="task.priority">High Priority</span>
+                                        <span class="text-xs text-gray-500" data-bind="task.dueDate">Due: Tomorrow</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4 py-4 border-b border-gray-100 last:border-b-0">
+                                <input type="checkbox" class="mt-1 rounded border-gray-300 text-primary focus:ring-primary">
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-gray-900" data-bind="task.title">Review market analysis data</h4>
+                                    <p class="text-sm text-gray-600 mt-1" data-bind="task.description">Analyze uploaded CSV files and identify key trends</p>
+                                    <div class="flex items-center space-x-4 mt-2">
+                                        <span class="text-xs text-gray-500" data-bind="task.project">Global Ventures</span>
+                                        <span class="text-xs text-warning font-medium" data-bind="task.priority">Medium Priority</span>
+                                        <span class="text-xs text-gray-500" data-bind="task.dueDate">Due: Dec 18</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4 py-4 border-b border-gray-100 last:border-b-0">
+                                <input type="checkbox" checked class="mt-1 rounded border-gray-300 text-primary focus:ring-primary">
+                                <div class="flex-1 opacity-75">
+                                    <h4 class="font-medium text-gray-900 line-through" data-bind="task.title">Update client database</h4>
+                                    <p class="text-sm text-gray-600 mt-1" data-bind="task.description">Add new contact information for Q4 clients</p>
+                                    <div class="flex items-center space-x-4 mt-2">
+                                        <span class="text-xs text-gray-500" data-bind="task.project">Admin Tasks</span>
+                                        <span class="text-xs text-success font-medium">Completed</span>
+                                        <span class="text-xs text-gray-500" data-bind="task.dueDate">Completed Today</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: UpcomingTasks -->
+
+                    <!-- @COMPONENT: NotificationsFeed -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Notifications</h3>
+                        </div>
+                        <div class="p-6">
+                            <!-- @MAP: notifications.map(notification => ( -->
+                            <div class="flex items-start space-x-3 py-3 border-b border-gray-100 last:border-b-0">
+                                <div class="w-2 h-2 bg-accent rounded-full mt-2 flex-shrink-0"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-900" data-bind="notification.message">New comment on TechCorp project report</p>
+                                    <p class="text-xs text-gray-500 mt-1" data-bind="notification.time">2 minutes ago</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3 py-3 border-b border-gray-100 last:border-b-0">
+                                <div class="w-2 h-2 bg-success rounded-full mt-2 flex-shrink-0"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-900" data-bind="notification.message">Report approved by client</p>
+                                    <p class="text-xs text-gray-500 mt-1" data-bind="notification.time">15 minutes ago</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3 py-3 border-b border-gray-100 last:border-b-0">
+                                <div class="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-900" data-bind="notification.message">New client onboarding request</p>
+                                    <p class="text-xs text-gray-500 mt-1" data-bind="notification.time">1 hour ago</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3 py-3 border-b border-gray-100 last:border-b-0">
+                                <div class="w-2 h-2 bg-warning rounded-full mt-2 flex-shrink-0"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-gray-900" data-bind="notification.message">Invoice payment received</p>
+                                    <p class="text-xs text-gray-500 mt-1" data-bind="notification.time">3 hours ago</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                            
+                            <button class="w-full mt-4 text-primary hover:text-primary-dark font-medium text-sm">View All Notifications</button>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: NotificationsFeed -->
+                </div>
+                <!-- @END_COMPONENT: TasksAndNotifications -->
+            </main>
+            <!-- @END_COMPONENT: DashboardContent -->
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: MainApplication -->
+
+    <!-- @COMPONENT: ProjectManagementModal -->
+    <div id="projectModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-gray-900">Project Details</h2>
+                    <button class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Project Name</label>
+                            <input type="text" data-bind="project.name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Digital Strategy Project">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Client</label>
+                            <select data-bind="project.clientId" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option value="">Select Client</option>
+                                <option value="1">TechCorp Inc.</option>
+                                <option value="2">Global Ventures</option>
+                                <option value="3">Manufacturing Co.</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                        <textarea data-bind="project.description" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Detailed project description..."></textarea>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Start Date</label>
+                            <input type="date" data-bind="project.startDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">End Date</label>
+                            <input type="date" data-bind="project.endDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Team Members</label>
+                        <div class="space-y-2">
+                            <!-- @MAP: availableUsers.map(user => ( -->
+                            <label class="flex items-center">
+                                <input type="checkbox" data-bind="project.teamMembers" value="user.id" class="rounded border-gray-300 text-primary focus:ring-primary mr-3">
+                                <span data-bind="user.name">John Doe - Senior Consultant</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" data-bind="project.teamMembers" value="user.id" class="rounded border-gray-300 text-primary focus:ring-primary mr-3">
+                                <span data-bind="user.name">Sarah Smith - Data Analyst</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" data-bind="project.teamMembers" value="user.id" class="rounded border-gray-300 text-primary focus:ring-primary mr-3">
+                                <span data-bind="user.name">Mike Johnson - Project Manager</span>
+                            </label>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-4 mt-8">
+                    <button class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">Cancel</button>
+                    <button class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors" data-event="click:saveProject">Save Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ProjectManagementModal -->
+
+    <!-- @COMPONENT: DataAnalyticsView -->
+    <div id="analyticsView" class="hidden min-h-screen bg-gray-50">
+        <div class="lg:ml-64">
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="px-6 py-4">
+                    <h1 class="text-2xl font-bold text-gray-900">Data Analytics</h1>
+                </div>
+            </header>
+            
+            <main class="p-6">
+                <!-- @COMPONENT: FileUploadSection -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-8">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Data Upload</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition-colors">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                            <p class="text-lg font-medium text-gray-900 mb-2">Upload your data files</p>
+                            <p class="text-gray-600 mb-4">Supports CSV, Excel (.xlsx, .xls) files up to 10MB</p>
+                            <button class="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors" data-event="click:handleFileUpload">
+                                <i class="fas fa-upload mr-2"></i>Choose Files
+                            </button>
+                            <input type="file" data-mock="true" class="hidden" accept=".csv,.xlsx,.xls" multiple data-implementation="File upload handler needed">
+                        </div>
+                        
+                        <!-- @COMPONENT: UploadedFilesList -->
+                        <div class="mt-6">
+                            <h4 class="font-medium text-gray-900 mb-4">Uploaded Files</h4>
+                            <!-- @MAP: uploadedFiles.map(file => ( -->
+                            <div class="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg mb-2">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-file-csv text-success text-lg"></i>
+                                    <div>
+                                        <p class="font-medium text-gray-900" data-bind="file.name">customer_data_2024.csv</p>
+                                        <p class="text-sm text-gray-600" data-bind="file.size">2.3 MB • Uploaded 2 hours ago</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </button>
+                                    <button class="text-error hover:text-error/80">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                        <!-- @END_COMPONENT: UploadedFilesList -->
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: FileUploadSection -->
+
+                <!-- @COMPONENT: DataVisualization -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Revenue Trends</h3>
+                        </div>
+                        <div class="p-6">
+                            <!-- @FUNCTIONALITY: Chart.js line chart showing revenue over time -->
+                            <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-line text-4xl text-gray-400 mb-2"></i>
+                                    <p class="text-gray-600">Revenue trend chart will be displayed here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Client Distribution</h3>
+                        </div>
+                        <div class="p-6">
+                            <!-- @FUNCTIONALITY: Chart.js pie chart showing client segments -->
+                            <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-pie text-4xl text-gray-400 mb-2"></i>
+                                    <p class="text-gray-600">Client distribution chart will be displayed here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Project Performance</h3>
+                        </div>
+                        <div class="p-6">
+                            <!-- @FUNCTIONALITY: Chart.js bar chart showing project completion rates -->
+                            <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-bar text-4xl text-gray-400 mb-2"></i>
+                                    <p class="text-gray-600">Project performance chart will be displayed here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Key Metrics</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center p-4 bg-primary/10 rounded-lg">
+                                    <p class="text-2xl font-bold text-primary" data-bind="metrics.avgProjectDuration">45</p>
+                                    <p class="text-sm text-gray-600">Avg Project Duration (days)</p>
+                                </div>
+                                <div class="text-center p-4 bg-success/10 rounded-lg">
+                                    <p class="text-2xl font-bold text-success" data-bind="metrics.clientSatisfaction">4.8</p>
+                                    <p class="text-sm text-gray-600">Client Satisfaction</p>
+                                </div>
+                                <div class="text-center p-4 bg-accent/10 rounded-lg">
+                                    <p class="text-2xl font-bold text-accent" data-bind="metrics.utilizationRate">87%</p>
+                                    <p class="text-sm text-gray-600">Team Utilization</p>
+                                </div>
+                                <div class="text-center p-4 bg-warning/10 rounded-lg">
+                                    <p class="text-2xl font-bold text-warning" data-bind="metrics.repeatClientRate">73%</p>
+                                    <p class="text-sm text-gray-600">Repeat Client Rate</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: DataVisualization -->
+            </main>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: DataAnalyticsView -->
+
+    <!-- @COMPONENT: ClientPortalView -->
+    <div id="clientPortal" class="hidden min-h-screen bg-gray-50">
+        <div class="lg:ml-64">
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="px-6 py-4">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-2xl font-bold text-gray-900">Client Portal</h1>
+                        <span class="px-3 py-1 bg-success/10 text-success rounded-full text-sm font-medium">Client View</span>
+                    </div>
+                </div>
+            </header>
+            
+            <main class="p-6">
+                <!-- @COMPONENT: ClientProjectOverview -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-8">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Your Projects</h3>
+                    </div>
+                    <div class="p-6">
+                        <!-- @MAP: clientProjects.map(project => ( -->
+                        <div class="border border-gray-200 rounded-lg p-6 mb-4 last:mb-0">
+                            <div class="flex items-start justify-between mb-4">
+                                <div>
+                                    <h4 class="text-xl font-semibold text-gray-900" data-bind="project.name">Digital Strategy Initiative</h4>
+                                    <p class="text-gray-600 mt-1" data-bind="project.description">Comprehensive digital transformation strategy and implementation roadmap</p>
+                                </div>
+                                <span class="px-3 py-1 bg-success/10 text-success rounded-full text-sm font-medium" data-bind="project.status">In Progress</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                                <div>
+                                    <p class="text-sm text-gray-600">Start Date</p>
+                                    <p class="font-medium text-gray-900" data-bind="project.startDate">November 1, 2024</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Expected Completion</p>
+                                    <p class="font-medium text-gray-900" data-bind="project.endDate">January 15, 2025</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Progress</p>
+                                    <div class="flex items-center mt-1">
+                                        <div class="flex-1 bg-gray-200 rounded-full h-2 mr-3">
+                                            <div class="bg-primary h-2 rounded-full" style="width: 65%" data-bind="project.progress"></div>
+                                        </div>
+                                        <span class="text-sm font-medium text-gray-900">65%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <button class="flex items-center text-primary hover:text-primary-dark">
+                                        <i class="fas fa-file-alt mr-2"></i>View Reports
+                                    </button>
+                                    <button class="flex items-center text-primary hover:text-primary-dark">
+                                        <i class="fas fa-comments mr-2"></i>Leave Feedback
+                                    </button>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <!-- Team member avatars -->
+                                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                                        <span class="text-white text-xs font-medium">JD</span>
+                                    </div>
+                                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                                        <span class="text-white text-xs font-medium">SS</span>
+                                    </div>
+                                    <div class="w-8 h-8 bg-success rounded-full flex items-center justify-center">
+                                        <span class="text-white text-xs font-medium">MJ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ClientProjectOverview -->
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- @COMPONENT: RecentReports -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Recent Reports</h3>
+                        </div>
+                        <div class="p-6">
+                            <!-- @MAP: clientReports.map(report => ( -->
+                            <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-error/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-file-pdf text-error"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900" data-bind="report.title">Q4 Market Analysis Report</p>
+                                        <p class="text-sm text-gray-600" data-bind="report.date">Generated on Dec 10, 2024</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: RecentReports -->
+
+                    <!-- @COMPONENT: FeedbackSection -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                        <div class="px-6 py-4 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">Feedback & Communication</h3>
+                        </div>
+                        <div class="p-6">
+                            <div class="space-y-4 mb-6">
+                                <!-- @MAP: feedbackThreads.map(thread => ( -->
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                                            <span class="text-white text-xs font-medium" data-bind="thread.author.initials">JD</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-medium text-gray-900" data-bind="thread.author.name">John Doe</p>
+                                            <p class="text-gray-700 mt-1" data-bind="thread.message">The initial market analysis looks great. Could we explore the competitive landscape section in more detail?</p>
+                                            <p class="text-xs text-gray-500 mt-2" data-bind="thread.timestamp">2 hours ago</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                            
+                            <div class="border-t border-gray-200 pt-4">
+                                <textarea data-bind="newFeedback" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Leave your feedback or questions..."></textarea>
+                                <button class="mt-3 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark transition-colors" data-event="click:submitFeedback">
+                                    Send Feedback
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: FeedbackSection -->
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ClientPortalView -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // Simple navigation simulation
+            const loginPage = document.getElementById('loginPage');
+            const mainApp = document.getElementById('mainApp');
+            
+            // Simulate login
+            document.querySelector('[data-event="click:handleLogin"]')?.addEventListener('click', function(e) {
+                e.preventDefault();
+                loginPage.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+            });
+            
+            // Mobile sidebar toggle
+            const sidebar = document.querySelector('.fixed.inset-y-0');
+            const menuButton = document.querySelector('.lg\\:hidden button');
+            
+            menuButton?.addEventListener('click', function() {
+                sidebar.classList.toggle('-translate-x-full');
+            });
+            
+            // Modal handling
+            function showModal(modalId) {
+                document.getElementById(modalId)?.classList.remove('hidden');
+            }
+            
+            function hideModal(modalId) {
+                document.getElementById(modalId)?.classList.add('hidden');
+            }
+            
+            // Close modal on backdrop click
+            document.querySelectorAll('[id$="Modal"]').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.add('hidden');
+                    }
+                });
+            });
+            
+            // Close buttons
+            document.querySelectorAll('.fas.fa-times').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const modal = this.closest('[id$="Modal"]');
+                    if (modal) modal.classList.add('hidden');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

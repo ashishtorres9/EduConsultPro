@@ -119,7 +119,16 @@ export function NepalStudentForm({ onSubmit, initialData, isLoading }: NepalStud
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form 
+            onSubmit={form.handleSubmit((data) => {
+              console.log("Form submitted with data:", data);
+              console.log("Form errors:", form.formState.errors);
+              onSubmit(data);
+            }, (errors) => {
+              console.error("Form validation errors:", errors);
+            })} 
+            className="space-y-6"
+          >
             <Tabs defaultValue="personal" className="w-full">
               <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="personal">Personal</TabsTrigger>
@@ -348,6 +357,30 @@ export function NepalStudentForm({ onSubmit, initialData, isLoading }: NepalStud
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
+                    name="leadSource"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Lead Source *</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select lead source" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {LEAD_SOURCES.map((source) => (
+                              <SelectItem key={source} value={source}>
+                                {source}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
                     name="academicLevel"
                     render={({ field }) => (
                       <FormItem>
@@ -539,6 +572,19 @@ export function NepalStudentForm({ onSubmit, initialData, isLoading }: NepalStud
                         <FormLabel>Emergency Phone *</FormLabel>
                         <FormControl>
                           <Input placeholder="9841234567" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="emergencyRelation"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Emergency Contact Relation *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Father, Mother, Brother" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

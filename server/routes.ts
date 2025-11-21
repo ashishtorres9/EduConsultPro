@@ -204,16 +204,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const studentData = {
         ...req.body,
-        createdAt: new Date(),
-        updatedAt: new Date(),
         currentStatus: req.body.currentStatus || 'inquiry'
       };
       
-      const student = await storage.createStudent ? await storage.createStudent(studentData) : null;
+      if (!storage.createStudent) {
+        return res.status(500).json({ error: "Student creation not available" });
+      }
+      
+      const student = await storage.createStudent(studentData);
       res.status(201).json(student);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Student creation error:", error);
-      res.status(400).json({ error: "Failed to create student" });
+      const errorMessage = error?.message || "Failed to create student";
+      res.status(400).json({ error: errorMessage });
     }
   });
 
@@ -225,6 +228,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Universities fetch error:", error);
       res.status(500).json({ error: "Failed to fetch universities" });
+    }
+  });
+
+  app.post("/api/universities", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      if (!storage.createUniversity) {
+        return res.status(500).json({ error: "University creation not available" });
+      }
+
+      const university = await storage.createUniversity({
+        ...req.body,
+        ranking: req.body.ranking ?? null,
+        commissionRate: req.body.commissionRate ?? null,
+        requirements: Array.isArray(req.body.requirements) ? req.body.requirements : [],
+      });
+
+      res.status(201).json(university);
+    } catch (error: any) {
+      console.error("University creation error:", error);
+      res.status(400).json({ error: error?.message || "Failed to create university" });
     }
   });
 

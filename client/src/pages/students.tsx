@@ -46,8 +46,22 @@ export default function Students() {
 
   const createStudentMutation = useMutation({
     mutationFn: async (data: any) => {
-      const res = await apiRequest("POST", "/api/students", data);
-      return res.json();
+      console.log("Mutation called with data:", data);
+      try {
+        const res = await apiRequest("POST", "/api/students", data);
+        console.log("API response status:", res.status, res.ok);
+        if (!res.ok) {
+          const errorData = await res.json().catch(() => ({ error: "Failed to register student" }));
+          console.error("API error:", errorData);
+          throw new Error(errorData.error || "Failed to register student");
+        }
+        const result = await res.json();
+        console.log("API success:", result);
+        return result;
+      } catch (error) {
+        console.error("Mutation error:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
@@ -72,10 +86,10 @@ export default function Students() {
         description: "New student has been successfully registered.",
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
-        description: "Failed to register student. Please try again.",
+        description: error.message || "Failed to register student. Please try again.",
         variant: "destructive",
       });
     },
@@ -117,8 +131,23 @@ export default function Students() {
     ).join(" ");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    e.stopPropagation();
+    
+    console.log("Form submitted with data:", studentData);
+    
+    // Validate required fields
+    if (!studentData.firstName || !studentData.lastName || !studentData.username || !studentData.email || !studentData.password) {
+      toast({
+        title: "Validation Error",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    console.log("Calling mutation...");
     createStudentMutation.mutate(studentData);
   };
 
@@ -169,7 +198,7 @@ export default function Students() {
               <DialogHeader>
                 <DialogTitle>Register New Student</DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="firstName">First Name</Label>
@@ -301,7 +330,10 @@ export default function Students() {
                   <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={createStudentMutation.isPending}>
+                  <Button 
+                    type="submit" 
+                    disabled={createStudentMutation.isPending}
+                  >
                     {createStudentMutation.isPending ? "Registering..." : "Register Student"}
                   </Button>
                 </div>

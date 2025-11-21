@@ -38,6 +38,7 @@ export default function Universities() {
   const createUniversityMutation = useMutation({
     mutationFn: async (data: any) => {
       const res = await apiRequest("POST", "/api/universities", data);
+      console.log(res);
       return res.json();
     },
     onSuccess: () => {

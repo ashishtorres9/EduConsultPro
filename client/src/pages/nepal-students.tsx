@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { queryClient } from "@/lib/queryClient";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Plus, 
@@ -38,13 +38,17 @@ export default function NepalStudents() {
 
   const addStudentMutation = useMutation({
     mutationFn: async (studentData: any) => {
-      const response = await fetch("/api/students", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(studentData),
-      });
-      if (!response.ok) throw new Error("Failed to add student");
-      return response.json();
+      console.log("Nepal student mutation called with data:", studentData);
+      try {
+        const res = await apiRequest("POST", "/api/students", studentData);
+        const result = await res.json();
+        console.log("Nepal student created successfully:", result);
+        return result;
+      } catch (error: any) {
+        console.error("Nepal student creation error:", error);
+        const errorMessage = error?.message || "Failed to register student";
+        throw new Error(errorMessage);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
@@ -54,10 +58,10 @@ export default function NepalStudents() {
         description: "Student registered successfully",
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
-        description: "Failed to register student",
+        description: error.message || "Failed to register student",
         variant: "destructive",
       });
     },
