@@ -10,14 +10,30 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Plus, Users, Phone, Mail, MapPin, GraduationCap, FileText, Search } from "lucide-react";
+import {
+  Plus,
+  Users,
+  Phone,
+  Mail,
+  MapPin,
+  GraduationCap,
+  FileText,
+  Search,
+  Eye,
+  Pencil,
+  MessageCircle,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Students() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isCommentsDialogOpen, setIsCommentsDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [selectedStudent, setSelectedStudent] = useState<any | null>(null);
   const [studentData, setStudentData] = useState({
     firstName: "",
     lastName: "",
@@ -34,6 +50,9 @@ export default function Students() {
     careerPreferences: [] as string[],
   });
 
+  const [editData, setEditData] = useState<any | null>(null);
+  const [newComment, setNewComment] = useState("");
+
   const { toast } = useToast();
 
   const { data: students, isLoading: studentsLoading } = useQuery({
@@ -42,6 +61,14 @@ export default function Students() {
 
   const { data: consultants } = useQuery({
     queryKey: ["/api/users", { role: "consultant" }],
+  });
+
+  const { data: commentsData, refetch: refetchComments } = useQuery<any[]>({
+    queryKey: [
+      "/api/comments",
+      { entityType: "student", entityId: selectedStudent?.id || "" },
+    ],
+    enabled: !!selectedStudent && isCommentsDialogOpen,
   });
 
   const createStudentMutation = useMutation({
@@ -90,6 +117,52 @@ export default function Students() {
       toast({
         title: "Error",
         description: error.message || "Failed to register student. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateStudentMutation = useMutation({
+    mutationFn: async (data: any) => {
+      if (!selectedStudent) return;
+      const res = await apiRequest("PUT", `/api/students/${selectedStudent.id}`, data);
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      setIsEditDialogOpen(false);
+      toast({
+        title: "Student updated",
+        description: "Student details have been updated.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update student.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createCommentMutation = useMutation({
+    mutationFn: async (content: string) => {
+      if (!selectedStudent) return;
+      const res = await apiRequest("POST", "/api/comments", {
+        entityType: "student",
+        entityId: selectedStudent.id,
+        content,
+      });
+      return await res.json();
+    },
+    onSuccess: () => {
+      setNewComment("");
+      refetchComments();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to add comment.",
         variant: "destructive",
       });
     },
@@ -149,6 +222,37 @@ export default function Students() {
     
     console.log("Calling mutation...");
     createStudentMutation.mutate(studentData);
+  };
+
+  const openViewDialog = (student: any) => {
+    setSelectedStudent(student);
+    setIsViewDialogOpen(true);
+  };
+
+  const openEditDialog = (student: any) => {
+    setSelectedStudent(student);
+    setEditData({
+      firstName: student.firstName || "",
+      lastName: student.lastName || "",
+      email: student.email || "",
+      phone: student.phone || "",
+      citizenship: student.citizenship || "",
+      currentStatus: student.currentStatus || "inquiry",
+      budgetRangeNPR: student.budgetRangeNPR || student.budget || "",
+      notes: student.notes || "",
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const openCommentsDialog = (student: any) => {
+    setSelectedStudent(student);
+    setIsCommentsDialogOpen(true);
+  };
+
+  const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editData) return;
+    updateStudentMutation.mutate(editData);
   };
 
   const filteredStudents = students && Array.isArray(students) 
@@ -401,22 +505,58 @@ export default function Students() {
             {filteredStudents.map((student: any) => (
               <Card key={student.id} className="hover:shadow-md transition-shadow">
                 <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center space-x-3">
                       <Avatar>
                         <AvatarImage src={student.profilePhoto} />
                         <AvatarFallback>
-                          {`${student.firstName?.[0] || ''}${student.lastName?.[0] || ''}`.toUpperCase()}
+                          {`${student.firstName?.[0] || ""}${student.lastName?.[0] || ""}`.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <CardTitle className="text-lg">{student.firstName} {student.lastName}</CardTitle>
-                        <p className="text-sm text-gray-500">{student.email}</p>
+                        <CardTitle className="text-lg">
+                          {student.firstName} {student.lastName}
+                        </CardTitle>
+                        <p className="text-sm text-gray-500 flex items-center gap-1">
+                          <Mail className="w-3 h-3" />
+                          {student.email}
+                        </p>
                       </div>
                     </div>
-                    <Badge className={getStatusColor(student.currentStatus || "inquiry")}>
-                      {formatStatus(student.currentStatus || "inquiry")}
-                    </Badge>
+                    <div className="flex flex-col items-end space-y-2">
+                      <Badge className={getStatusColor(student.currentStatus || "inquiry")}>
+                        {formatStatus(student.currentStatus || "inquiry")}
+                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => openViewDialog(student)}
+                          aria-label="View student"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => openEditDialog(student)}
+                          aria-label="Edit student"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => openCommentsDialog(student)}
+                          aria-label="Comments"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -450,7 +590,13 @@ export default function Students() {
                     )}
                     
                     <div className="pt-3 border-t border-gray-100">
-                      <Button variant="outline" size="sm" className="w-full">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        onClick={() => openViewDialog(student)}
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
                         View Profile
                       </Button>
                     </div>
@@ -460,6 +606,316 @@ export default function Students() {
             ))}
           </div>
         )}
+
+        {/* View Student Dialog */}
+        <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+          <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Student Details</DialogTitle>
+            </DialogHeader>
+            {selectedStudent && (
+              <div className="space-y-4">
+                <div className="flex items-center space-x-3">
+                  <Avatar className="h-12 w-12">
+                    <AvatarImage src={selectedStudent.profilePhoto} />
+                    <AvatarFallback>
+                      {`${selectedStudent.firstName?.[0] || ""}${selectedStudent.lastName?.[0] || ""}`.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="font-semibold text-lg">
+                      {selectedStudent.firstName} {selectedStudent.lastName}
+                    </p>
+                    <p className="text-sm text-gray-500 flex items-center gap-1">
+                      <Mail className="w-3 h-3" />
+                      {selectedStudent.email}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  {selectedStudent.phone && (
+                    <div className="flex items-center text-gray-700">
+                      <Phone className="w-4 h-4 mr-2" />
+                      {selectedStudent.phone}
+                    </div>
+                  )}
+                  {selectedStudent.citizenship && (
+                    <div className="flex items-center text-gray-700">
+                      <MapPin className="w-4 h-4 mr-2" />
+                      {selectedStudent.citizenship}
+                    </div>
+                  )}
+                  {selectedStudent.dateOfBirth && (
+                    <div className="flex items-center text-gray-700">
+                      <FileText className="w-4 h-4 mr-2" />
+                      DOB: {selectedStudent.dateOfBirth}
+                    </div>
+                  )}
+                  {selectedStudent.academicLevel && (
+                    <div className="flex items-center text-gray-700">
+                      <GraduationCap className="w-4 h-4 mr-2" />
+                      {selectedStudent.academicLevel}
+                    </div>
+                  )}
+                </div>
+
+                {selectedStudent.notes && (
+                  <div>
+                    <p className="text-xs font-semibold text-gray-500 mb-1">
+                      Notes
+                    </p>
+                    <p className="text-sm text-gray-700 whitespace-pre-line">
+                      {selectedStudent.notes}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Student Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Student</DialogTitle>
+            </DialogHeader>
+            {editData && (
+              <form onSubmit={handleEditSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-firstName">First Name</Label>
+                    <Input
+                      id="edit-firstName"
+                      value={editData.firstName}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          firstName: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-lastName">Last Name</Label>
+                    <Input
+                      id="edit-lastName"
+                      value={editData.lastName}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          lastName: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-email">Email</Label>
+                    <Input
+                      id="edit-email"
+                      type="email"
+                      value={editData.email}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          email: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-phone">Phone</Label>
+                    <Input
+                      id="edit-phone"
+                      value={editData.phone}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          phone: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-citizenship">Citizenship</Label>
+                    <Input
+                      id="edit-citizenship"
+                      value={editData.citizenship}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          citizenship: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-status">Current Status</Label>
+                    <Select
+                      value={editData.currentStatus}
+                      onValueChange={(value) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          currentStatus: value,
+                        }))
+                      }
+                    >
+                      <SelectTrigger id="edit-status">
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="inquiry">Initial Inquiry</SelectItem>
+                        <SelectItem value="counseling">
+                          Counseling Session
+                        </SelectItem>
+                        <SelectItem value="choose_country_course">
+                          Country & Course Selection
+                        </SelectItem>
+                        <SelectItem value="document_collection">
+                          Document Collection
+                        </SelectItem>
+                        <SelectItem value="university_application">
+                          University Application
+                        </SelectItem>
+                        <SelectItem value="admission_offer">
+                          Admission Offer
+                        </SelectItem>
+                        <SelectItem value="visa_application">
+                          Visa Application
+                        </SelectItem>
+                        <SelectItem value="visa_approved">
+                          Visa Approved
+                        </SelectItem>
+                        <SelectItem value="pre_departure_training">
+                          Pre-Departure Training
+                        </SelectItem>
+                        <SelectItem value="student_departs">
+                          Student Departed
+                        </SelectItem>
+                        <SelectItem value="alumni_network">
+                          Alumni Network
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-budget">Budget (NPR)</Label>
+                  <Input
+                    id="edit-budget"
+                    value={editData.budgetRangeNPR}
+                    onChange={(e) =>
+                      setEditData((prev: any) => ({
+                        ...prev,
+                        budgetRangeNPR: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-notes">Notes</Label>
+                  <Textarea
+                    id="edit-notes"
+                    rows={3}
+                    value={editData.notes}
+                    onChange={(e) =>
+                      setEditData((prev: any) => ({
+                        ...prev,
+                        notes: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="flex justify-end space-x-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsEditDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={updateStudentMutation.isPending}>
+                    {updateStudentMutation.isPending ? "Saving..." : "Save Changes"}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Comments Dialog */}
+        <Dialog open={isCommentsDialogOpen} onOpenChange={setIsCommentsDialogOpen}>
+          <DialogContent className="max-w-xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Student Comments</DialogTitle>
+            </DialogHeader>
+            {selectedStudent && (
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600">
+                  Comments for{" "}
+                  <span className="font-medium">
+                    {selectedStudent.firstName} {selectedStudent.lastName}
+                  </span>
+                </p>
+
+                <div className="space-y-2 max-h-64 overflow-y-auto border rounded-md p-3 bg-gray-50">
+                  {Array.isArray(commentsData) && commentsData.length > 0 ? (
+                    commentsData.map((comment) => (
+                      <div
+                        key={comment.id}
+                        className="text-sm border-b border-gray-200 pb-2 mb-2 last:mb-0 last:border-b-0"
+                      >
+                        <p className="text-gray-800 whitespace-pre-line">
+                          {comment.content}
+                        </p>
+                        <p className="text-[11px] text-gray-400 mt-1">
+                          {new Date(comment.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-xs text-gray-500">
+                      No comments yet. Add the first comment below.
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="new-comment">Add Comment</Label>
+                  <Textarea
+                    id="new-comment"
+                    rows={3}
+                    placeholder="Add a note or update about this student..."
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                  />
+                  <div className="flex justify-end">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!newComment.trim() || createCommentMutation.isPending}
+                      onClick={() =>
+                        createCommentMutation.mutate(newComment.trim())
+                      }
+                    >
+                      {createCommentMutation.isPending ? "Adding..." : "Add Comment"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </MainLayout>
   );

@@ -220,6 +220,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+   app.put("/api/students/:id", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      if (!storage.updateStudent) {
+        return res.status(500).json({ error: "Student update not available" });
+      }
+
+      const student = await storage.updateStudent(req.params.id, req.body);
+      res.json(student);
+    } catch (error: any) {
+      console.error("Student update error:", error);
+      const errorMessage = error?.message || "Failed to update student";
+      res.status(400).json({ error: errorMessage });
+    }
+  });
+
   // Universities routes - Nepal partner management
   app.get("/api/universities", requireAuth, async (req, res) => {
     try {
@@ -248,6 +263,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("University creation error:", error);
       res.status(400).json({ error: error?.message || "Failed to create university" });
+    }
+  });
+
+  app.put("/api/universities/:id", requireConsultantOrAdmin, async (req, res) => {
+    try {
+      if (!storage.updateUniversity) {
+        return res.status(500).json({ error: "University update not available" });
+      }
+
+      const university = await storage.updateUniversity(req.params.id, {
+        ...req.body,
+        ranking: req.body.ranking ?? null,
+        commissionRate: req.body.commissionRate ?? null,
+      });
+      res.json(university);
+    } catch (error: any) {
+      console.error("University update error:", error);
+      res.status(400).json({ error: error?.message || "Failed to update university" });
     }
   });
 

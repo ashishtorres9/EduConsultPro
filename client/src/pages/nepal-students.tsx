@@ -6,22 +6,37 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  Plus, 
-  Search, 
-  Filter, 
-  Eye, 
-  Edit, 
+import {
+  Plus,
+  Search,
+  Filter,
+  Eye,
+  Edit,
   MessageCircle,
   Phone,
   Mail,
   MapPin,
   GraduationCap,
-  Calendar
+  Calendar,
 } from "lucide-react";
 import { DESTINATION_COUNTRIES, EDUCATION_LEVELS } from "@/utils/constants";
 
@@ -30,6 +45,10 @@ export default function NepalStudents() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [countryFilter, setCountryFilter] = useState("all");
   const [showAddForm, setShowAddForm] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState<any | null>(null);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editData, setEditData] = useState<any | null>(null);
   const { toast } = useToast();
 
   const { data: students, isLoading } = useQuery({
@@ -67,6 +86,33 @@ export default function NepalStudents() {
     },
   });
 
+  const updateStudentMutation = useMutation({
+    mutationFn: async (data: any) => {
+      if (!selectedStudent) return;
+      const res = await apiRequest(
+        "PUT",
+        `/api/students/${selectedStudent.id}`,
+        data,
+      );
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      setIsEditDialogOpen(false);
+      toast({
+        title: "Student updated",
+        description: "Student details have been updated.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update student",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Safely handle the students data with proper defaults
   const studentsArray = Array.isArray(students) ? students : [];
   
@@ -84,6 +130,31 @@ export default function NepalStudents() {
     
     return matchesSearch && matchesStatus && matchesCountry;
   });
+
+  const openViewDialog = (student: any) => {
+    setSelectedStudent(student);
+    setIsViewDialogOpen(true);
+  };
+
+  const openEditDialog = (student: any) => {
+    setSelectedStudent(student);
+    setEditData({
+      firstName: student.firstName || "",
+      lastName: student.lastName || "",
+      email: student.email || "",
+      phone: student.phone || "",
+      currentStatus: student.currentStatus || "inquiry",
+      academicLevel: student.academicLevel || "",
+      notes: student.notes || "",
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editData) return;
+    updateStudentMutation.mutate(editData);
+  };
 
   const getStatusLabel = (status: string) => {
     const statusMap: { [key: string]: string } = {
@@ -264,10 +335,20 @@ export default function NepalStudents() {
                       </div>
                       
                       <div className="flex gap-2 ml-4">
-                        <Button size="sm" variant="outline">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openViewDialog(student)}
+                          aria-label="View student"
+                        >
                           <Eye className="w-4 h-4" />
                         </Button>
-                        <Button size="sm" variant="outline">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openEditDialog(student)}
+                          aria-label="Edit student"
+                        >
                           <Edit className="w-4 h-4" />
                         </Button>
                         <Button size="sm" variant="outline">
@@ -286,6 +367,241 @@ export default function NepalStudents() {
             )}
           </CardContent>
         </Card>
+
+        {/* View Student Dialog */}
+        <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+          <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Student Details</DialogTitle>
+            </DialogHeader>
+            {selectedStudent && (
+              <div className="space-y-4 text-sm">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-lg font-semibold">
+                      {selectedStudent.firstName} {selectedStudent.lastName}
+                    </p>
+                    <p className="text-muted-foreground">
+                      {selectedStudent.district}, {selectedStudent.province}
+                    </p>
+                  </div>
+                  <Badge className={getStatusColor(selectedStudent.currentStatus)}>
+                    {getStatusLabel(selectedStudent.currentStatus)}
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1">
+                      <Mail className="w-3 h-3" />
+                      <span>{selectedStudent.email}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Phone className="w-3 h-3" />
+                      <span>{selectedStudent.phone}</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1">
+                      <GraduationCap className="w-3 h-3" />
+                      <span>{selectedStudent.academicLevel || "Not specified"}</span>
+                    </div>
+                    {selectedStudent.expectedDeparture && (
+                      <div className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        <span>Departure: {selectedStudent.expectedDeparture}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs text-muted-foreground mb-1">
+                    Preferred Countries
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {(selectedStudent.preferredCountries || []).map(
+                      (country: string) => (
+                        <Badge key={country} variant="outline" className="text-xs">
+                          {country}
+                        </Badge>
+                      ),
+                    )}
+                  </div>
+                </div>
+
+                {selectedStudent.notes && (
+                  <div>
+                    <div className="text-xs text-muted-foreground mb-1">
+                      Notes
+                    </div>
+                    <p className="whitespace-pre-line">{selectedStudent.notes}</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Student Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Student</DialogTitle>
+            </DialogHeader>
+            {editData && (
+              <form onSubmit={handleEditSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-firstName">First Name</Label>
+                    <Input
+                      id="edit-firstName"
+                      value={editData.firstName}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          firstName: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-lastName">Last Name</Label>
+                    <Input
+                      id="edit-lastName"
+                      value={editData.lastName}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          lastName: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-email">Email</Label>
+                    <Input
+                      id="edit-email"
+                      type="email"
+                      value={editData.email}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          email: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-phone">Phone</Label>
+                    <Input
+                      id="edit-phone"
+                      value={editData.phone}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          phone: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-status">Current Status</Label>
+                    <Select
+                      value={editData.currentStatus}
+                      onValueChange={(value) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          currentStatus: value,
+                        }))
+                      }
+                    >
+                      <SelectTrigger id="edit-status">
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="inquiry">Initial Inquiry</SelectItem>
+                        <SelectItem value="counseling">Counseling</SelectItem>
+                        <SelectItem value="document_collection">
+                          Document Collection
+                        </SelectItem>
+                        <SelectItem value="university_application">
+                          University Application
+                        </SelectItem>
+                        <SelectItem value="admission_offer">
+                          Admission Offer
+                        </SelectItem>
+                        <SelectItem value="visa_application">
+                          Visa Application
+                        </SelectItem>
+                        <SelectItem value="visa_approved">
+                          Visa Approved
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-academicLevel">Academic Level</Label>
+                    <Select
+                      value={editData.academicLevel}
+                      onValueChange={(value) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          academicLevel: value,
+                        }))
+                      }
+                    >
+                      <SelectTrigger id="edit-academicLevel">
+                        <SelectValue placeholder="Select level" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {EDUCATION_LEVELS.map((level) => (
+                          <SelectItem key={level} value={level}>
+                            {level}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-notes">Notes</Label>
+                  <Textarea
+                    id="edit-notes"
+                    rows={3}
+                    value={editData.notes}
+                    onChange={(e) =>
+                      setEditData((prev: any) => ({
+                        ...prev,
+                        notes: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsEditDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={updateStudentMutation.isPending}>
+                    {updateStudentMutation.isPending ? "Saving..." : "Save Changes"}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </MainLayout>
   );

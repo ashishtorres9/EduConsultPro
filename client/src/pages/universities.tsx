@@ -6,10 +6,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Building2, Globe, MapPin, Star, Search, DollarSign } from "lucide-react";
+import {
+  Plus,
+  Building2,
+  Globe,
+  MapPin,
+  Star,
+  Search,
+  DollarSign,
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -28,6 +48,10 @@ export default function Universities() {
     description: "",
     requirements: [] as string[],
   });
+  const [selectedUniversity, setSelectedUniversity] = useState<any | null>(null);
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editData, setEditData] = useState<any | null>(null);
 
   const { toast } = useToast();
 
@@ -69,6 +93,33 @@ export default function Universities() {
     },
   });
 
+  const updateUniversityMutation = useMutation({
+    mutationFn: async (data: any) => {
+      if (!selectedUniversity) return;
+      const res = await apiRequest(
+        "PUT",
+        `/api/universities/${selectedUniversity.id}`,
+        data,
+      );
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/universities"] });
+      setIsEditDialogOpen(false);
+      toast({
+        title: "University updated",
+        description: "University details have been updated.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update university.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     createUniversityMutation.mutate({
@@ -89,6 +140,38 @@ export default function Universities() {
         return matchesSearch && matchesCountry;
       })
     : [];
+
+  const openViewDialog = (university: any) => {
+    setSelectedUniversity(university);
+    setIsViewDialogOpen(true);
+  };
+
+  const openEditDialog = (university: any) => {
+    setSelectedUniversity(university);
+    setEditData({
+      name: university.name || "",
+      country: university.country || "",
+      city: university.city || "",
+      ranking: university.ranking ?? "",
+      website: university.website || "",
+      commissionRate: university.commissionRate ?? "",
+      contactEmail: university.contactEmail || "",
+      description: university.description || "",
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editData) return;
+    updateUniversityMutation.mutate({
+      ...editData,
+      ranking: editData.ranking ? parseInt(editData.ranking, 10) : null,
+      commissionRate: editData.commissionRate
+        ? parseFloat(editData.commissionRate)
+        : null,
+    });
+  };
 
   if (universitiesLoading) {
     return (
@@ -331,10 +414,20 @@ export default function Universities() {
                     
                     <div className="pt-3 border-t border-gray-100">
                       <div className="flex space-x-2">
-                        <Button variant="outline" size="sm" className="flex-1">
-                          View Courses
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                          onClick={() => openViewDialog(university)}
+                        >
+                          View Details
                         </Button>
-                        <Button variant="outline" size="sm" className="flex-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                          onClick={() => openEditDialog(university)}
+                        >
                           Edit
                         </Button>
                       </div>
@@ -345,6 +438,236 @@ export default function Universities() {
             ))}
           </div>
         )}
+
+        {/* View University Dialog */}
+        <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+          <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>University Details</DialogTitle>
+            </DialogHeader>
+            {selectedUniversity && (
+              <div className="space-y-4 text-sm">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="text-lg font-semibold">
+                      {selectedUniversity.name}
+                    </p>
+                    <div className="flex items-center text-gray-600 mt-1">
+                      <MapPin className="w-4 h-4 mr-1" />
+                      <span>
+                        {selectedUniversity.city}, {selectedUniversity.country}
+                      </span>
+                    </div>
+                  </div>
+                  {selectedUniversity.ranking && (
+                    <Badge variant="secondary">
+                      <Star className="w-3 h-3 mr-1" />
+                      #{selectedUniversity.ranking}
+                    </Badge>
+                  )}
+                </div>
+
+                {selectedUniversity.website && (
+                  <div className="flex items-center text-blue-600">
+                    <Globe className="w-4 h-4 mr-2" />
+                    <a
+                      href={selectedUniversity.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline break-all"
+                    >
+                      {selectedUniversity.website}
+                    </a>
+                  </div>
+                )}
+
+                {selectedUniversity.contactEmail && (
+                  <div className="text-gray-700">
+                    <span className="font-medium">Contact: </span>
+                    <span>{selectedUniversity.contactEmail}</span>
+                  </div>
+                )}
+
+                {selectedUniversity.commissionRate && (
+                  <div className="flex items-center text-green-600">
+                    <DollarSign className="w-4 h-4 mr-2" />
+                    <span>Commission: {selectedUniversity.commissionRate}%</span>
+                  </div>
+                )}
+
+                {selectedUniversity.description && (
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Description</p>
+                    <p className="whitespace-pre-line">
+                      {selectedUniversity.description}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit University Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit University</DialogTitle>
+            </DialogHeader>
+            {editData && (
+              <form onSubmit={handleEditSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <Label htmlFor="edit-name">University Name</Label>
+                    <Input
+                      id="edit-name"
+                      value={editData.name}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          name: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-country">Country</Label>
+                    <Select
+                      value={editData.country}
+                      onValueChange={(value) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          country: value,
+                        }))
+                      }
+                    >
+                      <SelectTrigger id="edit-country">
+                        <SelectValue placeholder="Select country" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {popularCountries.map((country) => (
+                          <SelectItem key={country} value={country}>
+                            {country}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-city">City</Label>
+                    <Input
+                      id="edit-city"
+                      value={editData.city}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          city: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-ranking">World Ranking</Label>
+                    <Input
+                      id="edit-ranking"
+                      type="number"
+                      value={editData.ranking}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          ranking: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-commissionRate">
+                      Commission Rate (%)
+                    </Label>
+                    <Input
+                      id="edit-commissionRate"
+                      type="number"
+                      step="0.1"
+                      value={editData.commissionRate}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          commissionRate: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-website">Website URL</Label>
+                    <Input
+                      id="edit-website"
+                      value={editData.website}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          website: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-contactEmail">Contact Email</Label>
+                    <Input
+                      id="edit-contactEmail"
+                      type="email"
+                      value={editData.contactEmail}
+                      onChange={(e) =>
+                        setEditData((prev: any) => ({
+                          ...prev,
+                          contactEmail: e.target.value,
+                        }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="edit-description">Description</Label>
+                  <Textarea
+                    id="edit-description"
+                    rows={4}
+                    value={editData.description}
+                    onChange={(e) =>
+                      setEditData((prev: any) => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+
+                <div className="flex justify-end space-x-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsEditDialogOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={updateUniversityMutation.isPending}
+                  >
+                    {updateUniversityMutation.isPending
+                      ? "Saving..."
+                      : "Save Changes"}
+                  </Button>
+                </div>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </MainLayout>
   );

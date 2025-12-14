@@ -368,6 +368,7 @@ export class DatabaseStorage implements IStorage {
     return comment;
   }
   // Nepal Education Consultancy specific methods
+
   async getStudents(): Promise<any[]> {
     try {
       return await db.select().from(students);
@@ -474,6 +475,30 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  async updateStudent(id: string, updateData: any): Promise<any> {
+    try {
+      const [updated] = await db
+        .update(students)
+        .set({
+          firstName: updateData.firstName,
+          lastName: updateData.lastName,
+          email: updateData.email,
+          phone: updateData.phone,
+          citizenship: updateData.citizenship,
+          currentStatus: updateData.currentStatus,
+          budgetRangeNPR: updateData.budgetRangeNPR,
+          notes: updateData.notes,
+          updatedAt: new Date(),
+        })
+        .where(eq(students.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Error updating student:", error);
+      throw error;
+    }
+  }
+
   async getUniversities(): Promise<any[]> {
     try {
       return await db.select().from(universities);
@@ -493,6 +518,30 @@ export class DatabaseStorage implements IStorage {
       return newUniversity;
     } catch (error) {
       console.error("Error creating university:", error);
+      throw error;
+    }
+  }
+
+  async updateUniversity(id: string, updateData: any): Promise<any> {
+    try {
+      const [updated] = await db
+        .update(universities)
+        .set({
+          name: updateData.name,
+          country: updateData.country,
+          city: updateData.city,
+          ranking: updateData.ranking ?? null,
+          website: updateData.website,
+          commissionRate: updateData.commissionRate ?? null,
+          contactEmail: updateData.contactEmail,
+          description: updateData.description,
+          updatedAt: new Date(),
+        })
+        .where(eq(universities.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Error updating university:", error);
       throw error;
     }
   }
