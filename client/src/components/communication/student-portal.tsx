@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +19,8 @@ import {
   Mail,
   Calendar,
   MapPin,
-  GraduationCap
+  GraduationCap,
+  MessageCircle
 } from 'lucide-react';
 
 interface Document {
@@ -39,6 +41,7 @@ interface StatusUpdate {
 }
 
 export function StudentPortal() {
+  const [, setLocation] = useLocation();
   // Simulate student data - In production, this would come from API
   const [studentData] = useState({
     id: 'STU001',
@@ -187,6 +190,26 @@ export function StudentPortal() {
           </div>
         </CardContent>
       </Card>
+
+      {(studentData.currentStatus === 'inquiry' || studentData.currentStatus === 'counseling') && (
+        <Card className="bg-blue-50 border-blue-200">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold text-blue-900 mb-1">Ready to Start Counseling?</h3>
+                <p className="text-sm text-blue-700">Complete your counseling session to proceed with course selection.</p>
+              </div>
+              <Button
+                onClick={() => setLocation(`/counseling?studentId=${studentData.id}`)}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                <MessageCircle className="w-4 h-4 mr-2" />
+                Start Counseling
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Tabs defaultValue="documents" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">

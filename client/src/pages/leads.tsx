@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Plus, Phone, Mail, MessageCircle, Calendar, Filter, Search, User, UserPlus, TrendingUp, Users, Target, Clock } from "lucide-react";
+import { MainLayout } from "@/components/layout/main-layout";
+import { Plus, Phone, Mail, MessageCircle, Calendar, Filter, Search, User, UserPlus, TrendingUp, Users, Target, Clock, Copy, CheckCircle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -78,6 +79,9 @@ export default function LeadsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sourceFilter, setSourceFilter] = useState<string>("all");
+  const [conversionDialogOpen, setConversionDialogOpen] = useState(false);
+  const [conversionResult, setConversionResult] = useState<{ credentials?: { username: string; password: string }; student?: any } | null>(null);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isNewLeadOpen, setIsNewLeadOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const { toast } = useToast();
@@ -146,14 +150,34 @@ export default function LeadsPage() {
       const response = await fetch(`/api/leads/${leadId}/convert`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ generatePassword: true }),
       });
-      if (!response.ok) throw new Error("Failed to convert lead");
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to convert lead");
+      }
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
       queryClient.invalidateQueries({ queryKey: ["/api/leads/stats"] });
-      toast({ title: "Lead converted to student successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      
+      // Show conversion dialog with credentials
+      setConversionResult(data);
+      setConversionDialogOpen(true);
+      
+      toast({ 
+        title: "Lead converted to student successfully",
+        description: "Student account has been created with login credentials."
+      });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Conversion failed",
+        description: error.message || "Failed to convert lead to student",
+        variant: "destructive"
+      });
     },
   });
 
@@ -195,10 +219,18 @@ export default function LeadsPage() {
     convertToStudentMutation.mutate(leadId);
   };
 
+  const copyToClipboard = (text: string, field: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 2000);
+    toast({ title: "Copied to clipboard" });
+  };
+
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
+    <MainLayout title="Leads Management">
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold">Leads Management</h1>
           <p className="text-muted-foreground">Track and convert potential students for your Nepal consultancy</p>
@@ -424,7 +456,7 @@ export default function LeadsPage() {
             </Form>
           </DialogContent>
         </Dialog>
-      </div>
+        </div>
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -624,14 +656,22 @@ export default function LeadsPage() {
                         <Button size="sm" variant="outline">
                           <MessageCircle className="h-3 w-3" />
                         </Button>
-                        {lead.status === "qualified" && !lead.convertedToStudent && (
+                        {!lead.convertedToStudent && (
                           <Button 
                             size="sm" 
+                            variant={lead.status === "qualified" ? "default" : "outline"}
                             onClick={() => handleConvertToStudent(lead.id)}
                             disabled={convertToStudentMutation.isPending}
+                            title="Convert to Student"
                           >
-                            <UserPlus className="h-3 w-3" />
+                            <UserPlus className="h-3 w-3 mr-1" />
+                            {lead.status === "qualified" ? "Convert" : "Convert"}
                           </Button>
+                        )}
+                        {lead.convertedToStudent && (
+                          <Badge variant="outline" className="text-xs">
+                            Converted
+                          </Badge>
                         )}
                       </div>
                     </TableCell>
@@ -642,6 +682,100 @@ export default function LeadsPage() {
           </Table>
         </CardContent>
       </Card>
-    </div>
+
+      {/* Conversion Success Dialog */}
+      <Dialog open={conversionDialogOpen} onOpenChange={setConversionDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-green-600" />
+              Lead Converted Successfully!
+            </DialogTitle>
+            <DialogDescription>
+              A student account has been created. Please share these login credentials with the student.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {conversionResult?.credentials && (
+            <div className="space-y-4 py-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+                <div>
+                  <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Username</label>
+                  <div className="flex items-center gap-2 mt-1">
+                    <code className="flex-1 bg-white border border-gray-300 rounded px-3 py-2 text-sm font-mono">
+                      {conversionResult.credentials.username}
+                    </code>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => copyToClipboard(conversionResult.credentials!.username, 'username')}
+                      className="shrink-0"
+                    >
+                      {copiedField === 'username' ? (
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Password</label>
+                  <div className="flex items-center gap-2 mt-1">
+                    <code className="flex-1 bg-white border border-gray-300 rounded px-3 py-2 text-sm font-mono">
+                      {conversionResult.credentials.password}
+                    </code>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => copyToClipboard(conversionResult.credentials!.password, 'password')}
+                      className="shrink-0"
+                    >
+                      {copiedField === 'password' ? (
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                <p className="text-xs text-yellow-800">
+                  <strong>Important:</strong> Please save these credentials securely. The student will need them to log in to their portal.
+                </p>
+              </div>
+
+              {conversionResult.student && (
+                <div className="text-sm text-gray-600">
+                  <p><strong>Student ID:</strong> {conversionResult.student.id}</p>
+                  <p><strong>Status:</strong> {conversionResult.student.currentStatus || 'inquiry'}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button onClick={() => setConversionDialogOpen(false)}>
+              Close
+            </Button>
+            {conversionResult?.student && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setConversionDialogOpen(false);
+                  window.location.href = `/students`;
+                }}
+              >
+                View Student
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      </div>
+    </MainLayout>
   );
 }

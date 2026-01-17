@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { MainLayout } from "@/components/layout/main-layout";
 import { NepalStudentForm } from "@/components/nepal/student-form";
@@ -32,6 +33,7 @@ import {
   Eye,
   Edit,
   MessageCircle,
+  MessageSquare,
   Phone,
   Mail,
   MapPin,
@@ -41,6 +43,7 @@ import {
 import { DESTINATION_COUNTRIES, EDUCATION_LEVELS } from "@/utils/constants";
 
 export default function NepalStudents() {
+  const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [countryFilter, setCountryFilter] = useState("all");
@@ -354,6 +357,18 @@ export default function NepalStudents() {
                         <Button size="sm" variant="outline">
                           <MessageCircle className="w-4 h-4" />
                         </Button>
+                        {(student.currentStatus === 'inquiry' || student.currentStatus === 'counseling') && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 border-blue-200"
+                            onClick={() => setLocation(`/counseling?studentId=${student.id}`)}
+                            aria-label="Start counseling"
+                            title="Start Counseling"
+                          >
+                            <MessageSquare className="w-4 h-4" />
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -436,6 +451,21 @@ export default function NepalStudents() {
                       Notes
                     </div>
                     <p className="whitespace-pre-line">{selectedStudent.notes}</p>
+                  </div>
+                )}
+
+                {(selectedStudent.currentStatus === 'inquiry' || selectedStudent.currentStatus === 'counseling') && (
+                  <div className="pt-4 border-t border-gray-200">
+                    <Button
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                      onClick={() => {
+                        setIsViewDialogOpen(false);
+                        setLocation(`/counseling?studentId=${selectedStudent.id}`);
+                      }}
+                    >
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      Start Counseling Session
+                    </Button>
                   </div>
                 )}
               </div>

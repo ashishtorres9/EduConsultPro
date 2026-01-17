@@ -1,0 +1,7 @@
+{
+  "name": "CMST AI Counselor",
+  "description": "AI-powered counseling interface for students in Nepal planning to study abroad, featuring voice input, document handling, and smart course suggestions.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

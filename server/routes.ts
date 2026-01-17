@@ -8,6 +8,7 @@ import {
   insertTimeEntrySchema, insertReportSchema, insertKnowledgeArticleSchema,
   insertNotificationSchema, insertCommentSchema, insertDemoRequestSchema
 } from "@shared/schema";
+import { getCourseSuggestions, transcribeAndAnalyzeAudio, chatWithCounselor } from "./services/geminiService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication routes
@@ -1094,11 +1095,15 @@ Note: This is a demonstration transcription showing typical Nepal education cons
 
   app.post("/api/leads/:id/convert", requireAuth, async (req, res) => {
     try {
-      const result = await storage.convertLeadToStudent(req.params.id);
+      const { generatePassword = true, customPassword } = req.body;
+      const result = await storage.convertLeadToStudent(req.params.id, {
+        generatePassword,
+        customPassword
+      });
       res.json(result);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error converting lead:", error);
-      res.status(500).json({ message: "Failed to convert lead to student" });
+      res.status(500).json({ message: error.message || "Failed to convert lead to student" });
     }
   });
 
@@ -1122,6 +1127,155 @@ Note: This is a demonstration transcription showing typical Nepal education cons
       res.json(activity);
     } catch (error) {
       res.status(500).json({ message: "Failed to create lead activity" });
+    }
+  });
+
+  // Counselling API endpoints
+  app.post("/api/counseling/suggestions", requireAuth, async (req, res) => {
+    try {
+      const profile = req.body;
+      const suggestions = await getCourseSuggestions(profile);
+      res.json(suggestions);
+    } catch (error: any) {
+      console.error("Error getting course suggestions:", error);
+      res.status(500).json({ error: error.message || "Failed to get course suggestions" });
+    }
+  });
+
+  app.post("/api/counseling/transcribe", requireAuth, async (req, res) => {
+    try {
+      if (!req.body.audio) {
+        return res.status(400).json({ error: "Audio data is required" });
+      }
+
+      // Convert base64 audio to buffer
+      const audioBuffer = Buffer.from(req.body.audio, 'base64');
+      const mimeType = req.body.mimeType || 'audio/webm';
+      
+      const transcription = await transcribeAndAnalyzeAudio(audioBuffer, mimeType);
+      res.json({ transcription });
+    } catch (error: any) {
+      console.error("Error transcribing audio:", error);
+      res.status(500).json({ error: error.message || "Failed to transcribe audio" });
+    }
+  });
+
+  app.post("/api/counseling/chat", requireAuth, async (req, res) => {
+    try {
+      const { history, message } = req.body;
+      if (!message) {
+        return res.status(400).json({ error: "Message is required" });
+      }
+
+      const response = await chatWithCounselor(history || [], message);
+      res.json({ response });
+    } catch (error: any) {
+      console.error("Error in counseling chat:", error);
+      res.status(500).json({ error: error.message || "Failed to get chat response" });
+    }
+  });
+
+  // Save counselling profile and update student status
+  app.post("/api/counseling/save-profile/:studentId", requireAuth, async (req, res) => {
+    try {
+      const { studentId } = req.params;
+      const profileData = req.body;
+
+      // Get student to verify access
+      const student = await storage.getStudent(studentId);
+      if (!student) {
+        return res.status(404).json({ error: "Student not found" });
+      }
+
+      // Update student with counselling data
+      const updateData: any = {
+        preferredCountries: profileData.preferredCountries || [],
+        academicLevel: profileData.degree || student.academicLevel,
+        familyIncome: profileData.familyIncome?.toString() || student.familyIncome,
+        ieltsScore: profileData.englishTest === 'IELTS' && profileData.englishScoreOverall 
+          ? parseFloat(profileData.englishScoreOverall) 
+          : student.ieltsScore,
+        toeflScore: profileData.englishTest === 'TOEFL' && profileData.englishScoreOverall 
+          ? parseFloat(profileData.englishScoreOverall) 
+          : student.toeflScore,
+        pteScore: profileData.englishTest === 'PTE' && profileData.englishScoreOverall 
+          ? parseFloat(profileData.englishScoreOverall) 
+          : student.pteScore,
+        englishProficiency: profileData.englishTest || student.englishProficiency,
+        hasGaps: profileData.hasGap || false,
+        gapYearReason: profileData.hasGap 
+          ? `${profileData.gapReason || ''} - ${profileData.gapExplanation || ''}` 
+          : null,
+        notes: profileData.studyField 
+          ? `${student.notes || ''}\nStudy Field: ${profileData.studyField}`.trim()
+          : student.notes,
+        currentStatus: 'choose_country_course', // Move to next step after counselling
+        updatedAt: new Date(),
+      };
+
+      const updatedStudent = await storage.updateStudent(studentId, updateData);
+
+      // Create counselling session record
+      if (storage.createCounselingSession) {
+        try {
+          await storage.createCounselingSession({
+            studentId,
+            consultantId: req.user.id,
+            sessionDate: new Date(),
+            sessionType: 'initial',
+            notes: `Counselling completed. Study field: ${profileData.studyField || 'Not specified'}. Gap: ${profileData.hasGap ? 'Yes' : 'No'}`,
+          });
+        } catch (err) {
+          console.error("Error creating counselling session:", err);
+          // Don't fail the request if session creation fails
+        }
+      }
+
+      res.json({ student: updatedStudent, message: "Counselling profile saved successfully" });
+    } catch (error: any) {
+      console.error("Error saving counselling profile:", error);
+      res.status(500).json({ error: error.message || "Failed to save counselling profile" });
+    }
+  });
+
+  // Get counselling profile for a student
+  app.get("/api/counseling/profile/:studentId", requireAuth, async (req, res) => {
+    try {
+      const { studentId } = req.params;
+      const student = await storage.getStudent(studentId);
+      
+      if (!student) {
+        return res.status(404).json({ error: "Student not found" });
+      }
+
+      // Convert student data to counselling profile format
+      const profile = {
+        citizenship: student.citizenship || 'Nepal',
+        degree: student.academicLevel || '',
+        university: student.bachelorsUniversity || student.highSchoolName || '',
+        passedYear: student.bachelorsYear || student.highSchoolYear || '',
+        englishTest: student.ieltsScore ? 'IELTS' : student.toeflScore ? 'TOEFL' : student.pteScore ? 'PTE' : 'Not taken yet',
+        englishScoreOverall: (student.ieltsScore || student.toeflScore || student.pteScore)?.toString() || '',
+        englishScoreReading: '',
+        englishScoreWriting: '',
+        englishScoreListening: '',
+        englishScoreSpeaking: '',
+        hasGap: student.hasGaps || false,
+        gapReason: student.gapYearReason?.split(' - ')[0] || '',
+        gapExplanation: student.gapYearReason?.split(' - ').slice(1).join(' - ') || '',
+        familyIncome: parseFloat(student.familyIncome || '0'),
+        paymentMethod: '',
+        studyField: student.notes?.includes('Study Field:') 
+          ? student.notes.split('Study Field:')[1]?.trim() || ''
+          : '',
+        returnPlan: true,
+        preferredCountries: student.preferredCountries || [],
+      };
+
+      res.json(profile);
+    } catch (error: any) {
+      console.error("Error getting counselling profile:", error);
+      res.status(500).json({ error: error.message || "Failed to get counselling profile" });
     }
   });
 

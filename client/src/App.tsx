@@ -25,6 +25,8 @@ import { CommunicationPage } from "@/pages/communication";
 import LeadsPage from "@/pages/leads";
 import MobileDashboard from "@/pages/mobile-dashboard";
 import WorkflowDashboard from "@/pages/workflow-dashboard";
+import CounselingPage from "@/pages/counseling";
+import CounseledStudents from "@/pages/counseled-students";
 
 function Router() {
   return (
@@ -44,6 +46,8 @@ function Router() {
       <ProtectedRoute path="/leads" component={LeadsPage} />
       <ProtectedRoute path="/mobile-dashboard" component={MobileDashboard} />
       <ProtectedRoute path="/workflow" component={WorkflowDashboard} />
+      <ProtectedRoute path="/counseling" component={CounselingPage} />
+      <ProtectedRoute path="/counseled-students" component={CounseledStudents} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/demo" component={DemoRequestPage} />
       <Route path="/" component={LandingPage} />

@@ -43,6 +43,13 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       color: "text-green-600"
     },
     { 
+      name: "Counseled Students", 
+      href: "/counseled-students", 
+      icon: GraduationCap,
+      badge: null,
+      color: "text-blue-600"
+    },
+    { 
       name: "Universities", 
       href: "/universities", 
       icon: BookOpen,

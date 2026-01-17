@@ -2,13 +2,15 @@ import {
   users, clients, projects, tasks, timeEntries, reports, 
   knowledgeArticles, notifications, comments, projectTeamMembers,
   students, universities, leads, leadActivities, demoRequests,
+  counselingSessions,
   type User, type InsertUser, type Client, type InsertClient,
   type Project, type InsertProject, type Task, type InsertTask,
   type TimeEntry, type InsertTimeEntry, type Report, type InsertReport,
   type KnowledgeArticle, type InsertKnowledgeArticle,
   type Notification, type InsertNotification, type Comment, type InsertComment,
   type Lead, type InsertLead, type LeadActivity, type InsertLeadActivity,
-  type DemoRequest, type InsertDemoRequest
+  type DemoRequest, type InsertDemoRequest,
+  type InsertCounselingSession
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or } from "drizzle-orm";
@@ -378,6 +380,16 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  async getStudent(id: string): Promise<any | undefined> {
+    try {
+      const [student] = await db.select().from(students).where(eq(students.id, id));
+      return student || undefined;
+    } catch (error) {
+      console.error("Error fetching student:", error);
+      return undefined;
+    }
+  }
+
   async createStudent(studentData: any): Promise<any> {
     try {
       let userId: string | undefined = undefined;
@@ -406,8 +418,10 @@ export class DatabaseStorage implements IStorage {
           throw new Error("Email already exists");
         }
 
-        // Create user with role 'client' (students are clients)
+        // Create user with role 'client' (students are clients) - same method as auth registration
         const hashedPassword = await hashPassword(studentData.password);
+        console.log("Creating user account:", { username: studentData.username, email: studentData.email });
+        
         const newUser = await this.createUser({
           username: studentData.username,
           email: studentData.email,
@@ -417,7 +431,11 @@ export class DatabaseStorage implements IStorage {
           role: "client",
           phone: studentData.phone || null,
         });
+        
         userId = newUser.id;
+        console.log("User created successfully:", { userId, username: newUser.username });
+      } else {
+        console.log("Skipping user creation - no username/password provided");
       }
 
       // Map form fields to schema fields (handles both simple and Nepal student forms)
@@ -468,6 +486,13 @@ export class DatabaseStorage implements IStorage {
       };
 
       const [newStudent] = await db.insert(students).values(mappedData).returning();
+      
+      // Return both student and user if user was created
+      if (userId) {
+        const createdUser = await this.getUser(userId);
+        return { ...newStudent, _createdUser: createdUser };
+      }
+      
       return newStudent;
     } catch (error) {
       console.error("Error creating student:", error);
@@ -603,14 +628,54 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async convertLeadToStudent(leadId: string): Promise<{ lead: Lead; student: any }> {
+  async convertLeadToStudent(leadId: string, options?: { generatePassword?: boolean, customPassword?: string }): Promise<{ lead: Lead; student: any; user?: any; credentials?: { username: string; password: string } }> {
     try {
       // Get lead data
       const lead = await this.getLead(leadId);
       if (!lead) throw new Error("Lead not found");
 
-      // Create student from lead data
-      const studentData = {
+      // Generate username from email (before @) or name
+      const generateUsername = async (email: string, firstName: string, lastName: string): Promise<string> => {
+        const emailPrefix = email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+        const nameBased = `${firstName.toLowerCase().replace(/[^a-z0-9]/g, '')}${lastName.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+        
+        // Try email prefix first
+        let username = emailPrefix;
+        let counter = 1;
+        
+        // Check if username exists
+        let existing = await this.getUserByUsername(username);
+        if (!existing) return username;
+        
+        // Try name-based
+        existing = await this.getUserByUsername(nameBased);
+        if (!existing) return nameBased;
+        
+        // Add number suffix and keep trying
+        while (true) {
+          username = `${emailPrefix}${counter}`;
+          existing = await this.getUserByUsername(username);
+          if (!existing) return username;
+          counter++;
+        }
+      };
+
+      // Generate password if needed
+      const generatePassword = (): string => {
+        const length = 12;
+        const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+        let password = "";
+        for (let i = 0; i < length; i++) {
+          password += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        return password;
+      };
+
+      const username = await generateUsername(lead.email, lead.firstName, lead.lastName);
+      const password = options?.customPassword || (options?.generatePassword !== false ? generatePassword() : null);
+
+      // Create student from lead data with user credentials
+      const studentData: any = {
         firstName: lead.firstName,
         lastName: lead.lastName,
         email: lead.email,
@@ -620,10 +685,10 @@ export class DatabaseStorage implements IStorage {
         address: lead.address,
         district: lead.district,
         province: lead.province,
-        citizenship: lead.citizenship,
+        citizenship: lead.citizenship || "Nepali",
         currentEducation: lead.currentEducation,
         gradePercentage: lead.gradePercentage,
-        preferredCountries: lead.preferredCountries,
+        preferredCountries: lead.preferredCountries || [],
         careerPreferences: lead.careerGoals,
         budget: lead.budgetRange,
         currentStatus: "inquiry" as any,
@@ -633,17 +698,62 @@ export class DatabaseStorage implements IStorage {
         emergencyPhone: lead.phone,
       };
 
-      const student = await this.createStudent(studentData);
+      // Add user credentials if password is provided
+      if (password) {
+        studentData.username = username;
+        studentData.password = password;
+      }
 
-      // Update lead as converted
+      // Create student (this will also create the user if username/password are provided)
+      console.log("Creating student with data:", { 
+        email: studentData.email, 
+        username: studentData.username, 
+        hasPassword: !!studentData.password 
+      });
+      
+      const studentResult = await this.createStudent(studentData);
+      const student = studentResult._createdUser ? { ...studentResult } : studentResult;
+      delete student._createdUser; // Remove internal property
+      
+      console.log("Student created:", student.id);
+
+      // Get the created user - use the one from createStudent if available, otherwise lookup
+      let user = null;
+      if (password) {
+        // First try to get user from createStudent result
+        if (studentResult._createdUser) {
+          user = studentResult._createdUser;
+          console.log("User retrieved from createStudent result");
+        } else {
+          // Fallback: lookup by email or username
+          user = await this.getUserByEmail(lead.email);
+          if (!user) {
+            user = await this.getUserByUsername(username);
+          }
+          console.log("User lookup result:", user ? "Found" : "Not found", { email: lead.email, username });
+        }
+      }
+
+      // Update lead as converted with status "won"
       const updatedLead = await this.updateLead(leadId, {
         convertedToStudent: true,
         convertedStudentId: student.id,
         conversionDate: new Date(),
         status: "won"
       });
+      console.log("Lead updated to won status:", updatedLead.id);
 
-      return { lead: updatedLead, student };
+      const result: any = { lead: updatedLead, student };
+      
+      if (user && password) {
+        result.user = user;
+        result.credentials = { username, password };
+        console.log("Returning credentials for user:", username);
+      } else {
+        console.warn("User not found or password not generated. User:", user ? "exists" : "missing", "Password:", password ? "exists" : "missing");
+      }
+
+      return result;
     } catch (error) {
       console.error("Error converting lead to student:", error);
       throw error;
@@ -757,6 +867,16 @@ export class DatabaseStorage implements IStorage {
       return demoRequest;
     } catch (error) {
       console.error("Error updating demo request:", error);
+      throw error;
+    }
+  }
+
+  async createCounselingSession(sessionData: InsertCounselingSession): Promise<any> {
+    try {
+      const [session] = await db.insert(counselingSessions).values(sessionData).returning();
+      return session;
+    } catch (error) {
+      console.error("Error creating counseling session:", error);
       throw error;
     }
   }

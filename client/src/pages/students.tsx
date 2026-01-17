@@ -22,11 +22,14 @@ import {
   Eye,
   Pencil,
   MessageCircle,
+  MessageSquare,
 } from "lucide-react";
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function Students() {
+  const [, setLocation] = useLocation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -555,6 +558,18 @@ export default function Students() {
                         >
                           <MessageCircle className="w-4 h-4" />
                         </Button>
+                        {(student.currentStatus === 'inquiry' || student.currentStatus === 'counseling') && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            onClick={() => setLocation(`/counseling?studentId=${student.id}`)}
+                            aria-label="Start counseling"
+                            title="Start Counseling"
+                          >
+                            <MessageSquare className="w-4 h-4" />
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -589,7 +604,7 @@ export default function Students() {
                       </div>
                     )}
                     
-                    <div className="pt-3 border-t border-gray-100">
+                    <div className="pt-3 border-t border-gray-100 space-y-2">
                       <Button
                         variant="outline"
                         size="sm"
@@ -599,6 +614,16 @@ export default function Students() {
                         <Eye className="w-4 h-4 mr-2" />
                         View Profile
                       </Button>
+                      {(student.currentStatus === 'inquiry' || student.currentStatus === 'counseling') && (
+                        <Button
+                          size="sm"
+                          className="w-full bg-blue-600 hover:bg-blue-700"
+                          onClick={() => setLocation(`/counseling?studentId=${student.id}`)}
+                        >
+                          <MessageSquare className="w-4 h-4 mr-2" />
+                          Start Counseling
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -668,6 +693,21 @@ export default function Students() {
                     <p className="text-sm text-gray-700 whitespace-pre-line">
                       {selectedStudent.notes}
                     </p>
+                  </div>
+                )}
+
+                {(selectedStudent.currentStatus === 'inquiry' || selectedStudent.currentStatus === 'counseling') && (
+                  <div className="pt-4 border-t border-gray-200">
+                    <Button
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                      onClick={() => {
+                        setIsViewDialogOpen(false);
+                        setLocation(`/counseling?studentId=${selectedStudent.id}`);
+                      }}
+                    >
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      Start Counseling Session
+                    </Button>
                   </div>
                 )}
               </div>
